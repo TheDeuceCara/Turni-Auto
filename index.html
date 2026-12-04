@@ -195,15 +195,28 @@
     <!-- TAB 3: PARTECIPANTI & ROTAZIONE -->
     <section id="view-drivers" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-        <h3 class="font-bold text-slate-800 text-sm mb-1">Ordine di Rotazione</h3>
-        <p class="text-xs text-slate-500 mb-3">Inserisci i nomi dei compagni di viaggio nell'ordine desiderato. Usa le frecce per cambiare la sequenza.</p>
+        <h3 class="font-bold text-slate-800 text-sm mb-1">Ordine di Rotazione & Colori</h3>
+        <p class="text-xs text-slate-500 mb-3">Inserisci i nomi dei compagni di viaggio e scegli un colore distintivo per ciascuno. Tocca il pallino colorato di un partecipante esistente per cambiarlo in qualsiasi momento.</p>
         
-        <form onsubmit="addDriver(event)" class="flex gap-2 mb-4">
-          <input type="text" id="newDriverName" placeholder="Nome partecipante (es. Marco)" maxlength="20" required
-            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <button type="submit" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
-            Aggiungi
-          </button>
+        <form onsubmit="addDriver(event)" class="space-y-2.5 mb-4 bg-slate-50/80 p-3 rounded-2xl border border-slate-200/70">
+          <div class="flex gap-2 items-center">
+            <label for="newDriverColorInput" class="relative w-10 h-10 rounded-xl shrink-0 cursor-pointer shadow-xs border-2 border-white ring-1 ring-slate-300 overflow-hidden flex items-center justify-center" title="Scegli colore libero">
+              <input type="color" id="newDriverColorInput" value="#2563eb" oninput="selectPresetColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+              <span id="newDriverColorPreview" class="w-full h-full block" style="background-color: #2563eb;"></span>
+            </label>
+            <input type="text" id="newDriverName" placeholder="Nome partecipante (es. Marco)" maxlength="20" required
+              class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <button type="submit" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
+              Aggiungi
+            </button>
+          </div>
+          <!-- Palette colori predefiniti -->
+          <div class="flex items-center justify-between gap-1.5 pt-1">
+            <span class="text-[11px] font-semibold text-slate-500">Colori rapidi:</span>
+            <div id="presetColorsBar" class="flex items-center gap-1.5 flex-wrap justify-end">
+              <!-- Populated by JS -->
+            </div>
+          </div>
         </form>
 
         <div id="driversList" class="space-y-2">
@@ -221,6 +234,46 @@
     </section>
 
   </main>
+
+  <!-- MODAL MODIFICA COLORE & NOME PARTECIPANTE -->
+  <div id="driverColorModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="editDriverBadgePreview" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-xs">MA</div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Personalizza Partecipante</h3>
+            <p class="text-xs text-slate-500">Modifica nome o colore nel calendario</p>
+          </div>
+        </div>
+        <button onclick="closeDriverColorModal()" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nome Partecipante</label>
+          <input type="text" id="editDriverNameInput" maxlength="20" oninput="updateEditDriverPreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Scegli Colore</label>
+          <div id="editPresetColorsGrid" class="grid grid-cols-6 gap-2 mb-3">
+            <!-- Populated by JS -->
+          </div>
+          <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-xs font-semibold text-slate-700">Oppure colore personalizzato libero:</span>
+            <input type="color" id="editDriverCustomColorInput" oninput="setEditDriverColor(this.value)" class="w-10 h-8 rounded cursor-pointer border-0 bg-transparent">
+          </div>
+        </div>
+
+        <button onclick="saveDriverColorChanges()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm transition">
+          Salva Modifiche
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL DETTAGLIO GIORNO (BOTTOM SHEET) -->
   <div id="dayModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
@@ -383,22 +436,267 @@
     // 2. STATO APPLICAZIONE & PALETTE COLORI
     // =========================================================================
     const AVATAR_COLORS = [
-      '#2563eb', // Blu
+      '#2563eb', // Blu Reale
       '#059669', // Smeraldo
-      '#d97706', // Ambra
+      '#d97706', // Ambra Scuro
       '#7c3aed', // Viola
-      '#db2777', // Rosa
+      '#db2777', // Rosa Intenso
       '#0891b2', // Ciano
       '#dc2626', // Rosso
-      '#4f46e5'  // Indaco
+      '#4f46e5', // Indaco
+      '#15803d', // Verde Bosco
+      '#b45309', // Bronzo
+      '#be185d', // Magenta
+      '#334155'  // Ardesia
     ];
 
-    const STORAGE_KEY = 'carpool_turni_v1';
+    /**
+     * Calcola automaticamente se il testo sopra un colore esadecimale debba essere
+     * bianco (#ffffff) o scuro (#0f172a) in base alla luminanza percettiva (WCAG).
+     */
+    function getContrastTextColor(hexColor) {
+      if (!hexColor || !hexColor.startsWith('#')) return '#ffffff';
+      let hex = hexColor.replace('#', '');
+      if (hex.length === 3) {
+        hex = hex.split('').map(c => c + c).join('');
+      }
+      const r = parseInt(hex.substring(0, 2), 16) / 255;
+      const g = parseInt(hex.substring(2, 4), 16) / 255;
+      const b = parseInt(hex.substring(4, 6), 16) / 255;
 
-    function getDefaultStartDate() {
-      const d = new Date();
-      d.setDate(1); // Primo del mese corrente
-      return formatDateISO(d);
+      const toLinear = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+      return luminance > 0.42 ? '#0f172a' : '#ffffff';
+    }
+
+    /**
+     * Restituisce una versione RGBA traslucida del colore esadecimale per sfondi tenui.
+     */
+    function hexToRgba(hexColor, alpha) {
+      let hex = (hexColor || '#2563eb').replace('#', '');
+      if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+      const r = parseInt(hex.substring(0, 2), 16);
+      const g = parseInt(hex.substring(2, 4), 16);
+      const b = parseInt(hex.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    let selectedNewDriverColor = AVATAR_COLORS[0];
+    let editingDriverId = null;
+    let editingDriverColor = AVATAR_COLORS[0];
+
+    const STORAGE_KEY = 'carpool_turni_v1';
+// ... existing code ... -->
+      const driver = targetInfo.assignedDriver;
+      const textColor = getContrastTextColor(driver.color);
+      avatarEl.textContent = driver.name.substring(0, 2).toUpperCase();
+      avatarEl.style.backgroundColor = driver.color;
+      avatarEl.style.color = textColor;
+      labelEl.textContent = labelPrefix;
+      nameEl.textContent = driver.name;
+// ... existing code ... -->
+        } else if (info.type === 'workday' && info.assignedDriver) {
+          const drv = info.assignedDriver;
+          const textColor = getContrastTextColor(drv.color);
+
+          // Sfondo e bordo tenue coordinati al colore dell'autista
+          if (!isToday) {
+            cell.style.backgroundColor = hexToRgba(drv.color, 0.07);
+            cell.style.borderColor = hexToRgba(drv.color, 0.35);
+          }
+
+          // Pillola nome autista con contrasto automatico
+          const pill = document.createElement('div');
+          pill.style.backgroundColor = drv.color;
+          pill.style.color = textColor;
+          pill.className = 'w-full py-0.5 px-1 rounded-md text-[10px] font-bold truncate text-center shadow-2xs';
+          pill.textContent = drv.name;
+          cell.appendChild(pill);
+// ... existing code ... -->
+        activeList.innerHTML = pendingDebts.map(debt => {
+          const debtor = appState.drivers.find(d => d.id === debt.debtorId);
+          const creditor = appState.drivers.find(d => d.id === debt.creditorId);
+          if (!debtor || !creditor) return '';
+          const debtorTxt = getContrastTextColor(debtor.color);
+          const creditorTxt = getContrastTextColor(creditor.color);
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/80 border border-amber-200/80">
+              <div class="flex items-center gap-2 text-xs flex-wrap">
+                <span class="font-bold px-2 py-0.5 rounded-md shadow-2xs" style="background:${debtor.color}; color:${debtorTxt}">${debtor.name}</span>
+                <span class="text-slate-600 font-medium">deve 1 turno a</span>
+                <span class="font-bold px-2 py-0.5 rounded-md shadow-2xs" style="background:${creditor.color}; color:${creditorTxt}">${creditor.name}</span>
+              </div>
+              <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-1 rounded-lg shrink-0">In coda</span>
+            </div>
+          `;
+        }).join('');
+      }
+// ... existing code ... -->
+    function renderDriversTab(scheduleMap) {
+      // Aggiorna la barra dei colori rapidi per l'aggiunta di un nuovo partecipante
+      const presetBar = document.getElementById('presetColorsBar');
+      if (presetBar) {
+        presetBar.innerHTML = AVATAR_COLORS.slice(0, 8).map(c => {
+          const isSelected = c.toLowerCase() === selectedNewDriverColor.toLowerCase();
+          return `
+            <button type="button" onclick="selectPresetColor('${c}')"
+              class="w-6 h-6 rounded-full transition transform active:scale-90 ${isSelected ? 'ring-2 ring-offset-2 ring-slate-800 scale-110' : 'opacity-85 hover:opacity-100'}"
+              style="background-color: ${c}" title="Seleziona colore ${c}"></button>
+          `;
+        }).join('');
+      }
+
+      const list = document.getElementById('driversList');
+      list.innerHTML = appState.drivers.map((drv, idx) => {
+        const txtColor = getContrastTextColor(drv.color);
+        return `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="openDriverColorModal('${drv.id}')" title="Tocca per cambiare colore o nome"
+              class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shadow-xs shrink-0 ring-2 ring-white transition active:scale-90 relative group"
+              style="background:${drv.color}; color:${txtColor}">
+              ${idx + 1}
+              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white text-slate-700 shadow flex items-center justify-center border border-slate-200">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              </span>
+            </button>
+            <div class="min-w-0">
+              <span class="font-bold text-sm text-slate-800 block truncate">${drv.name}</span>
+              <button type="button" onclick="openDriverColorModal('${drv.id}')" class="text-[11px] font-medium text-slate-500 hover:text-brand-600">
+                Cambia colore / nome
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveDriver(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-200 disabled:opacity-30 text-slate-600" title="Sposta su">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            </button>
+            <button onclick="moveDriver(${idx}, 1)" ${idx === appState.drivers.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-200 disabled:opacity-30 text-slate-600" title="Sposta giù">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <button onclick="removeDriver('${drv.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-500 ml-1" title="Rimuovi partecipante">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+      }).join('');
+// ... existing code ... -->
+        contentEl.innerHTML = `
+          <div class="flex items-center gap-3 p-3 rounded-2xl border" style="background-color:${hexToRgba(drv.color, 0.08)}; border-color:${hexToRgba(drv.color, 0.3)}">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-lg shadow-xs" style="background:${drv.color}; color:${getContrastTextColor(drv.color)}">
+              ${drv.name.substring(0, 2).toUpperCase()}
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Autista designato</p>
+              <p class="text-base font-extrabold text-slate-900">${drv.name}</p>
+            </div>
+          </div>
+          ${statusHtml}
+          <div class="space-y-2 pt-1">
+            ${actionButtons}
+          </div>
+        `;
+      }
+// ... existing code ... -->
+    // Gestione Partecipanti & Colori Personalizzati
+    function selectPresetColor(hexColor) {
+      selectedNewDriverColor = hexColor;
+      const input = document.getElementById('newDriverColorInput');
+      const preview = document.getElementById('newDriverColorPreview');
+      if (input) input.value = hexColor;
+      if (preview) preview.style.backgroundColor = hexColor;
+      renderDriversTab({});
+    }
+
+    function addDriver(e) {
+      e.preventDefault();
+      const input = document.getElementById('newDriverName');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const color = selectedNewDriverColor || AVATAR_COLORS[appState.drivers.length % AVATAR_COLORS.length];
+      appState.drivers.push({
+        id: 'd_' + Date.now(),
+        name,
+        color
+      });
+      input.value = '';
+
+      // Proponi automaticamente il prossimo colore non ancora usato nella palette
+      const usedColors = new Set(appState.drivers.map(d => d.color.toLowerCase()));
+      const nextAvailable = AVATAR_COLORS.find(c => !usedColors.has(c.toLowerCase())) || AVATAR_COLORS[appState.drivers.length % AVATAR_COLORS.length];
+      selectedNewDriverColor = nextAvailable;
+      const colorInput = document.getElementById('newDriverColorInput');
+      const colorPreview = document.getElementById('newDriverColorPreview');
+      if (colorInput) colorInput.value = nextAvailable;
+      if (colorPreview) colorPreview.style.backgroundColor = nextAvailable;
+
+      saveState();
+      renderAll();
+      showToast(`${name} aggiunto alla rotazione!`);
+    }
+
+    function openDriverColorModal(driverId) {
+      const drv = appState.drivers.find(d => d.id === driverId);
+      if (!drv) return;
+      editingDriverId = driverId;
+      editingDriverColor = drv.color;
+
+      document.getElementById('editDriverNameInput').value = drv.name;
+      document.getElementById('editDriverCustomColorInput').value = drv.color;
+      renderEditColorGrid();
+      updateEditDriverPreview();
+      document.getElementById('driverColorModal').classList.remove('hidden');
+    }
+
+    function closeDriverColorModal() {
+      document.getElementById('driverColorModal').classList.add('hidden');
+      editingDriverId = null;
+    }
+
+    function renderEditColorGrid() {
+      const grid = document.getElementById('editPresetColorsGrid');
+      grid.innerHTML = AVATAR_COLORS.map(c => {
+        const isSelected = c.toLowerCase() === editingDriverColor.toLowerCase();
+        return `
+          <button type="button" onclick="setEditDriverColor('${c}')"
+            class="h-10 rounded-xl transition transform active:scale-95 flex items-center justify-center ${isSelected ? 'ring-2 ring-offset-2 ring-slate-900 scale-105' : 'opacity-90 hover:opacity-100'}"
+            style="background-color: ${c}">
+            ${isSelected ? `<svg class="w-5 h-5" style="color:${getContrastTextColor(c)}" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setEditDriverColor(hexColor) {
+      editingDriverColor = hexColor;
+      document.getElementById('editDriverCustomColorInput').value = hexColor;
+      renderEditColorGrid();
+      updateEditDriverPreview();
+    }
+
+    function updateEditDriverPreview() {
+      const nameVal = document.getElementById('editDriverNameInput').value.trim() || '??';
+      const badge = document.getElementById('editDriverBadgePreview');
+      badge.textContent = nameVal.substring(0, 2).toUpperCase();
+      badge.style.backgroundColor = editingDriverColor;
+      badge.style.color = getContrastTextColor(editingDriverColor);
+    }
+
+    function saveDriverColorChanges() {
+      if (!editingDriverId) return;
+      const drv = appState.drivers.find(d => d.id === editingDriverId);
+      if (!drv) return;
+
+      const newName = document.getElementById('editDriverNameInput').value.trim();
+      if (newName) drv.name = newName;
+      drv.color = editingDriverColor;
+
+      saveState();
+      closeDriverColorModal();
+      renderAll();
+      showToast('Partecipante aggiornato!');
     }
 
     let appState = {
