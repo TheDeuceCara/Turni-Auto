@@ -1,1559 +1,2075 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#1e40af">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Turni Auto">
-  <title>Turni Auto - Carpooling & Recuperi</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Turni Auto" />
+  <meta name="description" content="Gestione turni carpooling lavorativi con festività italiane, salti, recuperi automatici e notifiche individuali." />
+  <title>Turni Auto — Carpooling &amp; Recuperi</title>
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              800: '#1e40af',
-              900: '#1e3a8a',
-            }
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
+
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
+    * {
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+      box-sizing: border-box;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior-y: none;
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 0.75rem;
+    }
     @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0; }
+      from { transform: translateY(100%); opacity: 0.3; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .animate-slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-slide-up {
+      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col select-none">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col select-none">
 
-  <!-- Top App Bar -->
-  <header class="bg-brand-800 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur-sm">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 5h8m-4 5h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/>
-          </svg>
+  <!-- HEADER & BANNER PROSSIMO TURNO -->
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-lg mx-auto px-3.5 pt-3 pb-2.5">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h.01M16 17h.01M3 11l1.5-5A2 2 0 016.4 4.5h11.2a2 2 0 011.9 1.5L21 11m-18 0h18v6a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H6v1a1 1 0 01-1 1H4a1 1 0 01-1-1v-6z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-tight text-white leading-none">Turni Auto</h1>
+            <p id="headerSub" class="text-[11px] text-slate-400 mt-1">Carpooling &amp; Recuperi</p>
+          </div>
         </div>
-        <div>
-          <h1 class="font-bold text-base leading-tight tracking-tight" id="headerGroupName">Turni Auto Lavoro</h1>
-          <p class="text-[11px] text-brand-100 font-medium" id="headerSubInfo">Carpooling & Recuperi</p>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btnInstallPwa" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Installa</span>
+          </button>
+          <button id="btnHeaderNotify" type="button" title="Invia notifica di prova" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+          </button>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button id="btnInstallPWA" class="hidden bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow transition flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          Installa
-        </button>
-        <button onclick="openSettingsModal()" class="p-2 rounded-xl hover:bg-white/10 transition" aria-label="Impostazioni">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+
+      <!-- Banner Autista Oggi / Prossimo Turno -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="nextAvatar" class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 bg-indigo-600 text-white">
+            ?
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="nextTag" class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Prossimo Turno</span>
+              <span id="nextRecBadge" class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Recupero</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="nextDriverBadge" class="px-2 py-0.5 rounded-md text-xs font-extrabold truncate bg-indigo-600 text-white">Nessuno</span>
+              <span id="nextDateLabel" class="text-xs text-slate-300 truncate">-</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnWhatsAppShare" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 active:scale-95 transition flex items-center gap-1.5 text-xs font-bold">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
           </svg>
+          <span>WhatsApp</span>
         </button>
+      </div>
+
+      <!-- Banner Promemoria In-App -->
+      <div id="inAppReminderBanner" class="hidden mt-2 bg-indigo-950 border border-indigo-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+        <span id="inAppReminderText" class="text-indigo-200 font-medium"></span>
+        <button id="btnCloseInAppReminder" type="button" class="text-indigo-300 hover:text-white font-bold px-2 py-0.5 rounded bg-indigo-900/60 shrink-0">OK</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-lg w-full mx-auto px-3 pt-3 pb-24 space-y-3">
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-3 pt-3 pb-24">
 
-    <!-- Banner Prossimo Turno / Domani -->
-    <div id="nextShiftBanner" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="nextDriverAvatar" class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-base shrink-0 shadow-sm bg-brand-600">
-          ?
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span id="nextShiftLabel" class="text-[11px] font-bold uppercase tracking-wider text-brand-600">PROSSIMO TURNO</span>
-            <span id="nextShiftBadge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Recupero</span>
-          </div>
-          <p id="nextDriverName" class="font-bold text-slate-900 text-base truncate">Aggiungi partecipanti</p>
-          <p id="nextShiftDateText" class="text-xs text-slate-500 truncate">Configura la lista per iniziare</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="shareNextShiftWhatsApp()" title="Condividi su WhatsApp" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 active:scale-95 transition">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-          </svg>
-        </button>
-        <button onclick="sendReminderNotification(true)" title="Invia Notifica Promemoria" class="p-2.5 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="grid grid-cols-3 bg-slate-200/80 p-1 rounded-xl text-xs font-semibold">
-      <button onclick="switchTab('calendar')" id="tab-calendar" class="py-2 rounded-lg bg-white text-brand-800 shadow-sm transition">
-        Calendario
-      </button>
-      <button onclick="switchTab('ledger')" id="tab-ledger" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
-        <span>Recuperi</span>
-        <span id="debtBadgeCount" class="hidden px-1.5 py-0.2 bg-amber-500 text-white text-[10px] rounded-full font-bold">0</span>
-      </button>
-      <button onclick="switchTab('drivers')" id="tab-drivers" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
-        Partecipanti
-      </button>
-    </div>
-
-    <!-- TAB 1: CALENDARIO -->
+    <!-- SCHEDA 1: CALENDARIO -->
     <section id="view-calendar" class="space-y-3">
-      <!-- Month Controls -->
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80">
-        <div class="flex items-center justify-between mb-3">
-          <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-slate-700 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <div class="text-center">
-            <h2 id="currentMonthLabel" class="font-bold text-base text-slate-800 capitalize">Dicembre 2026</h2>
-            <button onclick="goToToday()" class="text-[11px] font-semibold text-brand-600 hover:underline">Torna a Oggi</button>
-          </div>
-          <button onclick="changeMonth(1)" class="p-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-slate-700 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 flex items-center justify-between">
+        <button id="btnPrevMonth" type="button" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 active:scale-95 transition" aria-label="Mese precedente">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div class="text-center">
+          <h2 id="monthTitle" class="text-base font-extrabold text-white capitalize">Dicembre 2026</h2>
+          <button id="btnGoToday" type="button" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 mt-0.5">
+            Oggi
           </button>
         </div>
 
-        <!-- Weekday Headers -->
-        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 uppercase pb-2 border-b border-slate-100">
-          <div>Lun</div>
-          <div>Mar</div>
-          <div>Mer</div>
-          <div>Gio</div>
-          <div>Ven</div>
-          <div class="text-rose-400">Sab</div>
-          <div class="text-rose-400">Dom</div>
-        </div>
-
-        <!-- Calendar Days Grid -->
-        <div id="calendarGrid" class="grid grid-cols-7 gap-1 pt-2">
-          <!-- Populated by JS -->
-        </div>
+        <button id="btnNextMonth" type="button" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 active:scale-95 transition" aria-label="Mese successivo">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
       </div>
 
-      <!-- Legenda Rapida -->
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-          <span>Recupero debito</span>
+      <!-- Griglia Mensile -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
+        <div class="grid grid-cols-7 gap-1 mb-1.5 text-center">
+          <div class="text-[11px] font-bold text-slate-400 py-1">LUN</div>
+          <div class="text-[11px] font-bold text-slate-400 py-1">MAR</div>
+          <div class="text-[11px] font-bold text-slate-400 py-1">MER</div>
+          <div class="text-[11px] font-bold text-slate-400 py-1">GIO</div>
+          <div class="text-[11px] font-bold text-slate-400 py-1">VEN</div>
+          <div class="text-[11px] font-bold text-rose-400 py-1">SAB</div>
+          <div class="text-[11px] font-bold text-rose-400 py-1">DOM</div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
-          <span>Festivo / Extra</span>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Legenda e Riepilogo Mensile -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-amber-500/30 border border-amber-400 inline-block"></span>
+            <span>Rec. = Recupero</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-rose-500/20 border border-rose-500/40 inline-block"></span>
+            <span>Festivo / Extra</span>
+          </span>
+          <span class="text-indigo-400 font-semibold">Tocca un giorno</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span class="px-1.5 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">Tocca un giorno per gestire</span>
+
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Turni nel mese</p>
+          <div id="monthlyStatsRow" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: REGISTRO DEBITI & RECUPERI -->
-    <section id="view-ledger" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-        <h3 class="font-bold text-slate-800 text-sm mb-1">Situazione Compensazioni</h3>
-        <p class="text-xs text-slate-500 mb-3">Quando un compagno salta il turno, il successivo lo copre e il calendario programma automaticamente il recupero al primo turno utile del sostituto.</p>
-        
-        <div id="activeDebtsList" class="space-y-2">
-          <!-- Populated by JS -->
+    <!-- SCHEDA 2: PARTECIPANTI -->
+    <section id="view-participants" class="hidden space-y-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Aggiungi Partecipante</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Imposta nome, colore identificativo e preferenza di notifica individuale.</p>
         </div>
-      </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-        <h3 class="font-bold text-slate-800 text-sm mb-2">Storico Salti & Recuperi Programmati</h3>
-        <div id="skipHistoryList" class="space-y-2">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: PARTECIPANTI & ROTAZIONE -->
-    <section id="view-drivers" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-        <h3 class="font-bold text-slate-800 text-sm mb-1">Ordine di Rotazione & Colori</h3>
-        <p class="text-xs text-slate-500 mb-3">Inserisci i nomi dei compagni di viaggio e scegli un colore distintivo per ciascuno. Tocca il pallino colorato di un partecipante esistente per cambiarlo in qualsiasi momento.</p>
-        
-        <form onsubmit="addDriver(event)" class="space-y-2.5 mb-4 bg-slate-50/80 p-3 rounded-2xl border border-slate-200/70">
-          <div class="flex gap-2 items-center">
-            <label for="newDriverColorInput" class="relative w-10 h-10 rounded-xl shrink-0 cursor-pointer shadow-xs border-2 border-white ring-1 ring-slate-300 overflow-hidden flex items-center justify-center" title="Scegli colore libero">
-              <input type="color" id="newDriverColorInput" value="#2563eb" oninput="selectPresetColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
-              <span id="newDriverColorPreview" class="w-full h-full block" style="background-color: #2563eb;"></span>
+        <form id="formAddMember" class="space-y-3">
+          <div class="flex items-center gap-2">
+            <label for="newMemberColor" class="w-11 h-11 rounded-xl border border-slate-700 overflow-hidden shrink-0 cursor-pointer" title="Scegli colore libero">
+              <input id="newMemberColor" type="color" value="#6366f1" class="w-full h-full cursor-pointer" />
             </label>
-            <input type="text" id="newDriverName" placeholder="Nome partecipante (es. Marco)" maxlength="20" required
-              class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <button type="submit" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
-              Aggiungi
-            </button>
+            <input
+              id="newMemberName"
+              type="text"
+              maxlength="22"
+              placeholder="Nome collega (es. Chiara)"
+              required
+              class="flex-1 bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500"
+            />
           </div>
-          <!-- Palette colori predefiniti -->
-          <div class="flex items-center justify-between gap-1.5 pt-1">
-            <span class="text-[11px] font-semibold text-slate-500">Colori rapidi:</span>
-            <div id="presetColorsBar" class="flex items-center gap-1.5 flex-wrap justify-end">
-              <!-- Populated by JS -->
+
+          <div>
+            <p class="text-[11px] text-slate-400 mb-1.5">Palette 10 colori rapidi:</p>
+            <div id="addColorSwatches" class="grid grid-cols-10 gap-1.5"></div>
+          </div>
+
+          <!-- Notifica individuale nuovo utente -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
+            <p class="text-[11px] font-semibold text-slate-300">Notifica personale turno</p>
+            <div class="grid grid-cols-3 gap-2">
+              <select id="newMemberNotifyMode" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none">
+                <option value="evening_before">Sera prima</option>
+                <option value="same_morning">Mattina stessa</option>
+                <option value="disabled">Disattivata</option>
+              </select>
+              <input id="newMemberNotifyTime" type="time" value="20:00" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none" />
             </div>
           </div>
-        </form>
 
-        <div id="driversList" class="space-y-2">
-          <!-- Populated by JS -->
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm transition">
+            Aggiungi alla lista
+          </button>
+        </form>
+      </div>
+
+      <!-- Lista Partecipanti -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Ordine di Rotazione</h3>
+          <span id="memberCountLabel" class="text-xs font-semibold text-slate-400">0 persone</span>
+        </div>
+        <div id="membersListContainer" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- SCHEDA 3: RECUPERI -->
+    <section id="view-recoveries" class="hidden space-y-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Debiti &amp; Recuperi Programmati</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Quando un compagno salta un turno, il sistema assegna automaticamente il primo turno naturale del sostituto al debitore (coda FIFO).</p>
+        </div>
+        <div id="activeDebtsContainer" class="space-y-2 pt-1"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recuperi Completati</h3>
+        <div id="historyRecoveriesContainer" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- SCHEDA 4: IMPOSTAZIONI -->
+    <section id="view-settings" class="hidden space-y-3">
+      <!-- Notifiche Browser -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Notifiche Personalizzate</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Controllo automatico ogni 30s in base all'orario scelto per ciascun utente.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="settingNotificationsEnabled" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+
+        <p id="notifPermStatus" class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+          Stato permessi browser: verifica...
+        </p>
+
+        <button id="btnTestNotification" type="button" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold transition">
+          Invia notifica di prova
+        </button>
+      </div>
+
+      <!-- Data Inizio & Santo Patrono -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3.5">
+        <h2 class="text-base font-extrabold text-white">Calendario &amp; Festività</h2>
+
+        <div>
+          <label for="settingStartDate" class="block text-xs font-semibold text-slate-300 mb-1">Data inizio rotazione</label>
+          <input id="settingStartDate" type="date" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <p class="text-[11px] text-slate-500 mt-1">La rotazione inizia dal primo giorno lavorativo utile a partire da questa data.</p>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Santo Patrono (Festività annuale locale)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="settingPatronDay" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="">Nessun giorno</option>
+            </select>
+            <select id="settingPatronMonth" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="">Nessun mese</option>
+              <option value="1">Gennaio</option>
+              <option value="2">Febbraio</option>
+              <option value="3">Marzo</option>
+              <option value="4">Aprile</option>
+              <option value="5">Maggio</option>
+              <option value="6">Giugno</option>
+              <option value="7">Luglio</option>
+              <option value="8">Agosto</option>
+              <option value="9">Settembre</option>
+              <option value="10">Ottobre</option>
+              <option value="11">Novembre</option>
+              <option value="12">Dicembre</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <!-- Riepilogo Turni del Mese -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-        <h3 class="font-bold text-slate-800 text-sm mb-2">Statistiche Mese Selezionato</h3>
-        <div id="monthlyStatsList" class="space-y-2">
-          <!-- Populated by JS -->
+      <!-- Backup JSON & Reset -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <h3 class="text-sm font-bold text-white">Backup Dati &amp; Reset</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnExportBackup" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
+            </svg>
+            <span>Esporta JSON</span>
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 16V4m0 0L8 8m4-4l4 4" />
+            </svg>
+            <span>Importa JSON</span>
+            <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" />
+          </label>
         </div>
+
+        <button id="btnResetDefaults" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 border border-rose-800/60 text-rose-300 text-xs font-bold transition">
+          Reset Dati Iniziali
+        </button>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL MODIFICA COLORE & NOME PARTECIPANTE -->
-  <div id="driverColorModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div id="editDriverBadgePreview" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-xs">MA</div>
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900">Personalizza Partecipante</h3>
-            <p class="text-xs text-slate-500">Modifica nome o colore nel calendario</p>
-          </div>
+  <!-- BOTTOM NAVIGATION BAR (4 SCHEDE) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-md border-t border-slate-800">
+    <div class="max-w-lg mx-auto grid grid-cols-4">
+      <button type="button" data-nav="calendar" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-indigo-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px]">Calendario</span>
+      </button>
+
+      <button type="button" data-nav="participants" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[11px]">Partecipanti</span>
+      </button>
+
+      <button type="button" data-nav="recoveries" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="debtsNavBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">0</span>
         </div>
-        <button onclick="closeDriverColorModal()" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        <span class="text-[11px]">Recuperi</span>
+      </button>
+
+      <button type="button" data-nav="settings" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[11px]">Impostazioni</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL DETTAGLIO GIORNO -->
+  <div id="dayModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl animate-slide-up space-y-4">
+      <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p id="dayModalDate" class="text-xs font-bold uppercase tracking-wider text-indigo-400">Data</p>
+          <h3 id="dayModalTitle" class="text-lg font-extrabold text-white mt-0.5">Dettaglio Giorno</h3>
+        </div>
+        <button id="btnCloseDayModal" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="dayModalContent" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL MODIFICA PARTECIPANTE -->
+  <div id="editMemberModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl animate-slide-up space-y-4">
+      <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Modifica Partecipante</h3>
+        <button id="btnCloseEditModal" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
-      <div class="space-y-3">
+      <form id="formEditMember" class="space-y-3.5">
+        <input type="hidden" id="editMemberId" />
+
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nome Partecipante</label>
-          <input type="text" id="editDriverNameInput" maxlength="20" oninput="updateEditDriverPreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <label for="editMemberName" class="block text-xs font-semibold text-slate-300 mb-1">Nome</label>
+          <input id="editMemberName" type="text" maxlength="22" required class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Scegli Colore</label>
-          <div id="editPresetColorsGrid" class="grid grid-cols-6 gap-2 mb-3">
-            <!-- Populated by JS -->
-          </div>
-          <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <span class="text-xs font-semibold text-slate-700">Oppure colore personalizzato libero:</span>
-            <input type="color" id="editDriverCustomColorInput" oninput="setEditDriverColor(this.value)" class="w-10 h-8 rounded cursor-pointer border-0 bg-transparent">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Colore identificativo</label>
+          <div class="flex items-center gap-3">
+            <input id="editMemberColor" type="color" class="w-12 h-12 rounded-xl border border-slate-700 cursor-pointer shrink-0" />
+            <div id="editColorSwatches" class="grid grid-cols-5 gap-1.5 flex-1"></div>
           </div>
         </div>
 
-        <button onclick="saveDriverColorChanges()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm transition">
-          Salva Modifiche
-        </button>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-semibold text-slate-300">Notifica individuale turno</label>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="editMemberNotifyMode" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none">
+              <option value="evening_before">Sera prima</option>
+              <option value="same_morning">Mattina stessa</option>
+              <option value="disabled">Disattivata</option>
+            </select>
+            <input id="editMemberNotifyTime" type="time" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs text-slate-400">Anteprima badge:</span>
+          <span id="editPreviewBadge" class="px-3 py-1 rounded-lg text-xs font-extrabold">Nome</span>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="btnCancelEditModal" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-semibold">Annulla</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONFERMA AZIONE -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-extrabold text-white">Conferma</h3>
+      <p id="confirmModalBody" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex gap-2">
+        <button id="btnConfirmCancel" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Annulla</button>
+        <button id="btnConfirmAccept" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Conferma</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL DETTAGLIO GIORNO (BOTTOM SHEET) -->
-  <div id="dayModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-4">
-      <div class="flex items-start justify-between">
-        <div>
-          <span id="modalDateBadge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700">Lunedì 14 Dicembre</span>
-          <h3 id="modalTitle" class="text-lg font-extrabold text-slate-900 mt-1.5">Turno Lavorativo</h3>
-        </div>
-        <button onclick="closeDayModal()" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div id="modalContent" class="space-y-3">
-        <!-- Populated dynamically -->
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL IMPOSTAZIONI & BACKUP -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-extrabold text-slate-900">Impostazioni Gruppo</h3>
-        <button onclick="closeSettingsModal()" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nome Gruppo Viaggio</label>
-          <input type="text" id="settingGroupName" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-medium">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Data Inizio Rotazione</label>
-            <input type="date" id="settingStartDate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-medium">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Santo Patrono (GG/MM)</label>
-            <input type="text" id="settingPatronSaint" placeholder="es. 07/12 (Milano)" maxlength="5" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-medium">
-          </div>
-        </div>
-
-        <!-- Notifiche -->
-        <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="font-bold text-brand-900 text-sm">Promemoria Sera Prima</p>
-              <p class="text-xs text-brand-700">Avviso automatico per il turno del giorno dopo</p>
-            </div>
-            <button onclick="requestNotificationPermission()" id="btnEnableNotif" class="bg-brand-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs">
-              Attiva
-            </button>
-          </div>
-          <div class="flex items-center justify-between pt-1 border-t border-brand-100">
-            <span class="text-xs font-semibold text-brand-800">Orario avviso serale:</span>
-            <input type="time" id="settingNotifTime" value="20:00" class="bg-white border border-brand-200 rounded-lg px-2.5 py-1 text-xs font-bold text-brand-900">
-          </div>
-        </div>
-
-        <button onclick="saveSettings()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-sm transition">
-          Salva Impostazioni
-        </button>
-
-        <!-- Condivisione / Backup JSON -->
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <p class="text-xs font-bold text-slate-500 uppercase">Sincronizza con i Compagni</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportConfigCode()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-              Copia Dati Gruppo
-            </button>
-            <button onclick="toggleImportBox()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-              Importa Dati
-            </button>
-          </div>
-          <div id="importBox" class="hidden space-y-2 pt-2">
-            <textarea id="importJsonText" rows="3" placeholder="Incolla qui il codice condiviso dal tuo compagno..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-mono"></textarea>
-            <button onclick="importConfigCode()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">Carica Configurazione</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg transition-opacity duration-200">
-    Messaggio
+  <!-- TOAST -->
+  <div id="toastWrapper" class="fixed top-20 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
+    <div id="toastMsg" class="hidden bg-slate-800 border border-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl"></div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. PWA SETUP (MANIFEST DINAMICO + SERVICE WORKER INLINE)
-    // =========================================================================
-    (function setupPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#1e40af"/><path d="M120 310l35-105c8-24 30-40 55-40h92c25 0 47 16 55 40l35 105v75c0 15-12 27-27 27h-22c-15 0-27-12-27-27v-18H196v18c0 15-12 27-27 27h-22c-15 0-27-12-27-27v-75zm58-42h156l-22-65c-4-11-14-18-26-18h-60c-12 0-22 7-26 18l-22 65zm14 74a22 22 0 100-44 22 22 0 000 44zm128 0a22 22 0 100-44 22 22 0 000 44z" fill="#ffffff"/></svg>`;
-      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
 
-      const manifest = {
-        name: "Turni Auto - Carpooling & Recuperi",
-        short_name: "Turni Auto",
-        description: "Gestione turni viaggio lavorativi con festività italiane e recuperi automatici",
-        start_url: location.href,
-        display: "standalone",
-        background_color: "#f8fafc",
-        theme_color: "#1e40af",
-        orientation: "portrait",
-        icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
+      // =========================================================================
+      // 1. PWA MANIFEST & SERVICE WORKER (PROTETTI IN TRY/CATCH)
+      // =========================================================================
+      (function initPwaSafely() {
+        try {
+          var iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#4f46e5"/><path d="M112 310l36-108c9-26 33-42 60-42h96c27 0 51 16 60 42l36 108v74c0 15-12 28-28 28h-20c-15 0-28-13-28-28v-16H188v16c0 15-13 28-28 28h-20c-16 0-28-13-28-28v-74zm60-42h168l-22-66c-4-12-15-20-28-20h-68c-13 0-24 8-28 20l-22 66zm14 74a22 22 0 100-44 22 22 0 000 44zm140 0a22 22 0 100-44 22 22 0 000 44z" fill="#ffffff"/></svg>';
+          var iconDataUrl = 'data:image/svg+xml;base64,' + window.btoa(iconSvg);
 
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-
-      // Apple touch icon
-      const appleLink = document.createElement('link');
-      appleLink.rel = 'apple-touch-icon';
-      appleLink.href = iconUrl;
-      document.head.appendChild(appleLink);
-
-      // Service Worker minimale per installabilità Android
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        const swCode = `
-          self.addEventListener('install', e => self.skipWaiting());
-          self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-          self.addEventListener('fetch', e => {
-            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
-
-      let deferredPrompt;
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        const btn = document.getElementById('btnInstallPWA');
-        btn.classList.remove('hidden');
-        btn.onclick = async () => {
-          btn.classList.add('hidden');
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-        };
-      });
-    })();
-
-    // =========================================================================
-    // 2. STATO APPLICAZIONE & PALETTE COLORI
-    // =========================================================================
-    const AVATAR_COLORS = [
-      '#2563eb', // Blu Reale
-      '#059669', // Smeraldo
-      '#d97706', // Ambra Scuro
-      '#7c3aed', // Viola
-      '#db2777', // Rosa Intenso
-      '#0891b2', // Ciano
-      '#dc2626', // Rosso
-      '#4f46e5', // Indaco
-      '#15803d', // Verde Bosco
-      '#b45309', // Bronzo
-      '#be185d', // Magenta
-      '#334155'  // Ardesia
-    ];
-
-    /**
-     * Calcola automaticamente se il testo sopra un colore esadecimale debba essere
-     * bianco (#ffffff) o scuro (#0f172a) in base alla luminanza percettiva (WCAG).
-     */
-    function getContrastTextColor(hexColor) {
-      if (!hexColor || !hexColor.startsWith('#')) return '#ffffff';
-      let hex = hexColor.replace('#', '');
-      if (hex.length === 3) {
-        hex = hex.split('').map(c => c + c).join('');
-      }
-      const r = parseInt(hex.substring(0, 2), 16) / 255;
-      const g = parseInt(hex.substring(2, 4), 16) / 255;
-      const b = parseInt(hex.substring(4, 6), 16) / 255;
-
-      const toLinear = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-      const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-      return luminance > 0.42 ? '#0f172a' : '#ffffff';
-    }
-
-    /**
-     * Restituisce una versione RGBA traslucida del colore esadecimale per sfondi tenui.
-     */
-    function hexToRgba(hexColor, alpha) {
-      let hex = (hexColor || '#2563eb').replace('#', '');
-      if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-      const r = parseInt(hex.substring(0, 2), 16);
-      const g = parseInt(hex.substring(2, 4), 16);
-      const b = parseInt(hex.substring(4, 6), 16);
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-
-    let selectedNewDriverColor = AVATAR_COLORS[0];
-    let editingDriverId = null;
-    let editingDriverColor = AVATAR_COLORS[0];
-
-    const STORAGE_KEY = 'carpool_turni_v1';
-// ... existing code ... -->
-      const driver = targetInfo.assignedDriver;
-      const textColor = getContrastTextColor(driver.color);
-      avatarEl.textContent = driver.name.substring(0, 2).toUpperCase();
-      avatarEl.style.backgroundColor = driver.color;
-      avatarEl.style.color = textColor;
-      labelEl.textContent = labelPrefix;
-      nameEl.textContent = driver.name;
-// ... existing code ... -->
-        } else if (info.type === 'workday' && info.assignedDriver) {
-          const drv = info.assignedDriver;
-          const textColor = getContrastTextColor(drv.color);
-
-          // Sfondo e bordo tenue coordinati al colore dell'autista
-          if (!isToday) {
-            cell.style.backgroundColor = hexToRgba(drv.color, 0.07);
-            cell.style.borderColor = hexToRgba(drv.color, 0.35);
-          }
-
-          // Pillola nome autista con contrasto automatico
-          const pill = document.createElement('div');
-          pill.style.backgroundColor = drv.color;
-          pill.style.color = textColor;
-          pill.className = 'w-full py-0.5 px-1 rounded-md text-[10px] font-bold truncate text-center shadow-2xs';
-          pill.textContent = drv.name;
-          cell.appendChild(pill);
-// ... existing code ... -->
-        activeList.innerHTML = pendingDebts.map(debt => {
-          const debtor = appState.drivers.find(d => d.id === debt.debtorId);
-          const creditor = appState.drivers.find(d => d.id === debt.creditorId);
-          if (!debtor || !creditor) return '';
-          const debtorTxt = getContrastTextColor(debtor.color);
-          const creditorTxt = getContrastTextColor(creditor.color);
-          return `
-            <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/80 border border-amber-200/80">
-              <div class="flex items-center gap-2 text-xs flex-wrap">
-                <span class="font-bold px-2 py-0.5 rounded-md shadow-2xs" style="background:${debtor.color}; color:${debtorTxt}">${debtor.name}</span>
-                <span class="text-slate-600 font-medium">deve 1 turno a</span>
-                <span class="font-bold px-2 py-0.5 rounded-md shadow-2xs" style="background:${creditor.color}; color:${creditorTxt}">${creditor.name}</span>
-              </div>
-              <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-1 rounded-lg shrink-0">In coda</span>
-            </div>
-          `;
-        }).join('');
-      }
-// ... existing code ... -->
-    function renderDriversTab(scheduleMap) {
-      // Aggiorna la barra dei colori rapidi per l'aggiunta di un nuovo partecipante
-      const presetBar = document.getElementById('presetColorsBar');
-      if (presetBar) {
-        presetBar.innerHTML = AVATAR_COLORS.slice(0, 8).map(c => {
-          const isSelected = c.toLowerCase() === selectedNewDriverColor.toLowerCase();
-          return `
-            <button type="button" onclick="selectPresetColor('${c}')"
-              class="w-6 h-6 rounded-full transition transform active:scale-90 ${isSelected ? 'ring-2 ring-offset-2 ring-slate-800 scale-110' : 'opacity-85 hover:opacity-100'}"
-              style="background-color: ${c}" title="Seleziona colore ${c}"></button>
-          `;
-        }).join('');
-      }
-
-      const list = document.getElementById('driversList');
-      list.innerHTML = appState.drivers.map((drv, idx) => {
-        const txtColor = getContrastTextColor(drv.color);
-        return `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="openDriverColorModal('${drv.id}')" title="Tocca per cambiare colore o nome"
-              class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shadow-xs shrink-0 ring-2 ring-white transition active:scale-90 relative group"
-              style="background:${drv.color}; color:${txtColor}">
-              ${idx + 1}
-              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white text-slate-700 shadow flex items-center justify-center border border-slate-200">
-                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-              </span>
-            </button>
-            <div class="min-w-0">
-              <span class="font-bold text-sm text-slate-800 block truncate">${drv.name}</span>
-              <button type="button" onclick="openDriverColorModal('${drv.id}')" class="text-[11px] font-medium text-slate-500 hover:text-brand-600">
-                Cambia colore / nome
-              </button>
-            </div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="moveDriver(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-200 disabled:opacity-30 text-slate-600" title="Sposta su">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
-            </button>
-            <button onclick="moveDriver(${idx}, 1)" ${idx === appState.drivers.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-200 disabled:opacity-30 text-slate-600" title="Sposta giù">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <button onclick="removeDriver('${drv.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-500 ml-1" title="Rimuovi partecipante">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            </button>
-          </div>
-        </div>
-      `;
-      }).join('');
-// ... existing code ... -->
-        contentEl.innerHTML = `
-          <div class="flex items-center gap-3 p-3 rounded-2xl border" style="background-color:${hexToRgba(drv.color, 0.08)}; border-color:${hexToRgba(drv.color, 0.3)}">
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-lg shadow-xs" style="background:${drv.color}; color:${getContrastTextColor(drv.color)}">
-              ${drv.name.substring(0, 2).toUpperCase()}
-            </div>
-            <div>
-              <p class="text-xs text-slate-500">Autista designato</p>
-              <p class="text-base font-extrabold text-slate-900">${drv.name}</p>
-            </div>
-          </div>
-          ${statusHtml}
-          <div class="space-y-2 pt-1">
-            ${actionButtons}
-          </div>
-        `;
-      }
-// ... existing code ... -->
-    // Gestione Partecipanti & Colori Personalizzati
-    function selectPresetColor(hexColor) {
-      selectedNewDriverColor = hexColor;
-      const input = document.getElementById('newDriverColorInput');
-      const preview = document.getElementById('newDriverColorPreview');
-      if (input) input.value = hexColor;
-      if (preview) preview.style.backgroundColor = hexColor;
-      renderDriversTab({});
-    }
-
-    function addDriver(e) {
-      e.preventDefault();
-      const input = document.getElementById('newDriverName');
-      const name = input.value.trim();
-      if (!name) return;
-
-      const color = selectedNewDriverColor || AVATAR_COLORS[appState.drivers.length % AVATAR_COLORS.length];
-      appState.drivers.push({
-        id: 'd_' + Date.now(),
-        name,
-        color
-      });
-      input.value = '';
-
-      // Proponi automaticamente il prossimo colore non ancora usato nella palette
-      const usedColors = new Set(appState.drivers.map(d => d.color.toLowerCase()));
-      const nextAvailable = AVATAR_COLORS.find(c => !usedColors.has(c.toLowerCase())) || AVATAR_COLORS[appState.drivers.length % AVATAR_COLORS.length];
-      selectedNewDriverColor = nextAvailable;
-      const colorInput = document.getElementById('newDriverColorInput');
-      const colorPreview = document.getElementById('newDriverColorPreview');
-      if (colorInput) colorInput.value = nextAvailable;
-      if (colorPreview) colorPreview.style.backgroundColor = nextAvailable;
-
-      saveState();
-      renderAll();
-      showToast(`${name} aggiunto alla rotazione!`);
-    }
-
-    function openDriverColorModal(driverId) {
-      const drv = appState.drivers.find(d => d.id === driverId);
-      if (!drv) return;
-      editingDriverId = driverId;
-      editingDriverColor = drv.color;
-
-      document.getElementById('editDriverNameInput').value = drv.name;
-      document.getElementById('editDriverCustomColorInput').value = drv.color;
-      renderEditColorGrid();
-      updateEditDriverPreview();
-      document.getElementById('driverColorModal').classList.remove('hidden');
-    }
-
-    function closeDriverColorModal() {
-      document.getElementById('driverColorModal').classList.add('hidden');
-      editingDriverId = null;
-    }
-
-    function renderEditColorGrid() {
-      const grid = document.getElementById('editPresetColorsGrid');
-      grid.innerHTML = AVATAR_COLORS.map(c => {
-        const isSelected = c.toLowerCase() === editingDriverColor.toLowerCase();
-        return `
-          <button type="button" onclick="setEditDriverColor('${c}')"
-            class="h-10 rounded-xl transition transform active:scale-95 flex items-center justify-center ${isSelected ? 'ring-2 ring-offset-2 ring-slate-900 scale-105' : 'opacity-90 hover:opacity-100'}"
-            style="background-color: ${c}">
-            ${isSelected ? `<svg class="w-5 h-5" style="color:${getContrastTextColor(c)}" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function setEditDriverColor(hexColor) {
-      editingDriverColor = hexColor;
-      document.getElementById('editDriverCustomColorInput').value = hexColor;
-      renderEditColorGrid();
-      updateEditDriverPreview();
-    }
-
-    function updateEditDriverPreview() {
-      const nameVal = document.getElementById('editDriverNameInput').value.trim() || '??';
-      const badge = document.getElementById('editDriverBadgePreview');
-      badge.textContent = nameVal.substring(0, 2).toUpperCase();
-      badge.style.backgroundColor = editingDriverColor;
-      badge.style.color = getContrastTextColor(editingDriverColor);
-    }
-
-    function saveDriverColorChanges() {
-      if (!editingDriverId) return;
-      const drv = appState.drivers.find(d => d.id === editingDriverId);
-      if (!drv) return;
-
-      const newName = document.getElementById('editDriverNameInput').value.trim();
-      if (newName) drv.name = newName;
-      drv.color = editingDriverColor;
-
-      saveState();
-      closeDriverColorModal();
-      renderAll();
-      showToast('Partecipante aggiornato!');
-    }
-
-    let appState = {
-      groupName: 'Turni Auto Lavoro',
-      startDate: getDefaultStartDate(),
-      patronSaint: '', // formato "GG/MM"
-      notifTime: '20:00',
-      lastNotifiedDate: '',
-      drivers: [
-        { id: 'd1', name: 'Marco', color: AVATAR_COLORS[0] },
-        { id: 'd2', name: 'Luca', color: AVATAR_COLORS[1] },
-        { id: 'd3', name: 'Andrea', color: AVATAR_COLORS[2] }
-      ],
-      extraHolidays: [], // Array di stringhe "YYYY-MM-DD"
-      skips: {} // Mappa { "YYYY-MM-DD": { originalDriverId: "d1", reason: "Assente" } }
-    };
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          appState = { ...appState, ...parsed };
-        }
-      } catch (e) {
-        console.error('Errore lettura dati:', e);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.error('Errore salvataggio dati:', e);
-      }
-    }
-
-    // =========================================================================
-    // 3. UTILITÀ DATE E FESTIVITÀ ITALIANE (INCLUSA PASQUA/PASQUETTA)
-    // =========================================================================
-    function formatDateISO(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function parseDateISO(isoStr) {
-      const [y, m, d] = isoStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    // Calcolo Pasqua Gregoriana (Algoritmo di Meeus/Jones/Butcher)
-    function getEasterSunday(year) {
-      const a = year % 19;
-      const b = Math.floor(year / 100);
-      const c = year % 100;
-      const d = Math.floor(b / 4);
-      const e = b % 4;
-      const f = Math.floor((b + 8) / 25);
-      const g = Math.floor((b - f + 1) / 3);
-      const h = (19 * a + b - d - g + 15) % 30;
-      const i = Math.floor(c / 4);
-      const k = c % 4;
-      const l = (32 + 2 * e + 2 * i - h - k) % 7;
-      const m = Math.floor((a + 11 * h + 22 * l) / 451);
-      const month = Math.floor((h + l - 7 * m + 114) / 31);
-      const day = ((h + l - 7 * m + 114) % 31) + 1;
-      return new Date(year, month - 1, day);
-    }
-
-    const holidayCache = {};
-    function getItalianHolidayName(date) {
-      const y = date.getFullYear();
-      if (!holidayCache[y]) {
-        const map = {};
-        map[`${y}-01-01`] = 'Capodanno';
-        map[`${y}-01-06`] = 'Epifania';
-        map[`${y}-04-25`] = 'Festa della Liberazione';
-        map[`${y}-05-01`] = 'Festa dei Lavoratori';
-        map[`${y}-06-02`] = 'Festa della Repubblica';
-        map[`${y}-08-15`] = 'Ferragosto';
-        map[`${y}-11-01`] = 'Tutti i Santi';
-        map[`${y}-12-08`] = 'Immacolata Concezione';
-        map[`${y}-12-25`] = 'Natale';
-        map[`${y}-12-26`] = 'Santo Stefano';
-
-        const easter = getEasterSunday(y);
-        const easterMonday = new Date(easter);
-        easterMonday.setDate(easter.getDate() + 1);
-        map[formatDateISO(easter)] = 'Pasqua';
-        map[formatDateISO(easterMonday)] = 'Lunedì dell’Angelo';
-
-        holidayCache[y] = map;
-      }
-
-      const iso = formatDateISO(date);
-      if (holidayCache[y][iso]) return holidayCache[y][iso];
-
-      // Controllo Santo Patrono (GG/MM)
-      if (appState.patronSaint && appState.patronSaint.includes('/')) {
-        const [pDay, pMonth] = appState.patronSaint.split('/').map(Number);
-        if (date.getDate() === pDay && (date.getMonth() + 1) === pMonth) {
-          return 'Santo Patrono';
-        }
-      }
-      return null;
-    }
-
-    // =========================================================================
-    // 4. MOTORE DI TURNAZIONE CON COMPENSAZIONE AUTOMATICA (SWAP LEDGER FIFO)
-    // =========================================================================
-    function computeSchedule(endDateISO) {
-      const scheduleMap = {}; // "YYYY-MM-DD" -> info giorno
-      const pendingDebts = []; // Array FIFO: { debtorId, creditorId, skipDate }
-      const skipEvents = []; // Storico completo per UI
-
-      if (!appState.drivers || appState.drivers.length === 0) {
-        return { scheduleMap, pendingDebts, skipEvents };
-      }
-
-      const start = parseDateISO(appState.startDate);
-      const end = parseDateISO(endDateISO);
-      const drivers = appState.drivers;
-      const n = drivers.length;
-
-      let baseTurnIndex = 0;
-      const cursor = new Date(start);
-
-      while (cursor <= end) {
-        const iso = formatDateISO(cursor);
-        const dayOfWeek = cursor.getDay(); // 0 = Dom, 6 = Sab
-        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        const natHoliday = getItalianHolidayName(cursor);
-        const isExtraHoliday = appState.extraHolidays.includes(iso);
-
-        if (isWeekend) {
-          scheduleMap[iso] = { type: 'weekend' };
-        } else if (natHoliday) {
-          scheduleMap[iso] = { type: 'holiday', holidayName: natHoliday };
-        } else if (isExtraHoliday) {
-          scheduleMap[iso] = { type: 'extra_holiday', holidayName: 'Extra Festivo / Chiusura' };
-        } else {
-          // È un giorno lavorativo effettivo!
-          const naturalDriver = drivers[baseTurnIndex % n];
-          let assignedDriver = naturalDriver;
-          let isRecovery = false;
-          let recoveryForDriver = null;
-          let resolvedDebt = null;
-
-          // 1. Verifica se naturalDriver è creditore di un turno da recuperare (FIFO)
-          const debtIdx = pendingDebts.findIndex(d => d.creditorId === naturalDriver.id);
-          if (debtIdx !== -1 && drivers.some(dr => dr.id === pendingDebts[debtIdx].debtorId)) {
-            resolvedDebt = pendingDebts.splice(debtIdx, 1)[0];
-            assignedDriver = drivers.find(dr => dr.id === resolvedDebt.debtorId);
-            isRecovery = true;
-            recoveryForDriver = naturalDriver;
-          }
-
-          // 2. Verifica se per questo giorno è stato registrato un SALTO
-          const skipRecord = appState.skips[iso];
-          let isSkipped = false;
-          let skippedDriver = null;
-
-          if (skipRecord && n > 1) {
-            isSkipped = true;
-            skippedDriver = assignedDriver;
-
-            // Trova il sostituto: il primo autista successivo diverso da chi salta
-            // Se era un recupero e il debitore salta di nuovo, copre il prossimo in lista
-            let substituteIdx = (baseTurnIndex + 1) % n;
-            if (drivers[substituteIdx].id === skippedDriver.id) {
-              substituteIdx = (substituteIdx + 1) % n;
-            }
-            const substituteDriver = drivers[substituteIdx];
-
-            // Registra nuovo debito: chi ha saltato deve 1 turno al sostituto
-            const newDebt = {
-              debtorId: skippedDriver.id,
-              creditorId: substituteDriver.id,
-              skipDate: iso
-            };
-            pendingDebts.push(newDebt);
-
-            skipEvents.push({
-              date: iso,
-              skippedDriver,
-              substituteDriver,
-              wasRecovery: isRecovery,
-              originalCreditor: recoveryForDriver
-            });
-
-            // Aggiorna l'assegnazione effettiva di oggi al sostituto
-            assignedDriver = substituteDriver;
-            // Se oggi doveva essere un recupero per naturalDriver ma il debitore ha saltato,
-            // il sostituto sta coprendo il turno (non è un recupero per naturalDriver, perché il debito resta/si sposta)
-            if (isRecovery && substituteDriver.id === naturalDriver.id) {
-              // Il creditore stesso ha dovuto guidare al suo turno perché il debitore ha saltato!
-              isRecovery = false;
-              recoveryForDriver = null;
-            } else if (isRecovery) {
-              recoveryForDriver = naturalDriver;
-            }
-          } else if (isRecovery && resolvedDebt) {
-            // Recupero completato regolarmente senza salti
-            skipEvents.push({
-              date: iso,
-              type: 'recovery_completed',
-              debtor: assignedDriver,
-              creditor: recoveryForDriver,
-              originDate: resolvedDebt.skipDate
-            });
-          }
-
-          scheduleMap[iso] = {
-            type: 'workday',
-            naturalDriver,
-            assignedDriver,
-            isRecovery,
-            recoveryForDriver,
-            isSkipped,
-            skippedDriver
+          var manifestData = {
+            name: 'Turni Auto - Carpooling & Recuperi',
+            short_name: 'Turni Auto',
+            description: 'Turnazione carpooling lavorativa con festivi, salti, recuperi e notifiche personalizzate.',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#020617',
+            theme_color: '#0f172a',
+            orientation: 'portrait',
+            icons: [
+              { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
           };
 
-          baseTurnIndex++;
+          var blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+          var link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (err) {
+          // Ignora in ambienti sandbox senza Blob manifest
         }
 
-        cursor.setDate(cursor.getDate() + 1);
+        try {
+          if ('serviceWorker' in navigator && window.location && window.location.protocol.indexOf('http') === 0) {
+            var swSource = [
+              'self.addEventListener("install", function(e) { self.skipWaiting(); });',
+              'self.addEventListener("activate", function(e) { e.waitUntil(clients.claim()); });',
+              'self.addEventListener("fetch", function(e) {',
+              '  if (e.request.method !== "GET") return;',
+              '  e.respondWith(fetch(e.request).catch(function() { return caches.match(e.request); }));',
+              '});'
+            ].join('\n');
+            var swBlob = new Blob([swSource], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+          }
+        } catch (err) {
+          // Ignora se bloccato in iframe/sandbox
+        }
+      })();
+
+      var deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        var installBtn = document.getElementById('btnInstallPwa');
+        if (installBtn) installBtn.classList.remove('hidden');
+      });
+
+      document.getElementById('btnInstallPwa').addEventListener('click', function () {
+        if (!deferredInstallPrompt) return;
+        this.classList.add('hidden');
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function () {
+          deferredInstallPrompt = null;
+        }).catch(function () {});
+      });
+
+      // =========================================================================
+      // 2. PALETTE COLORI & CALCOLO CONTRASTO TESTO
+      // =========================================================================
+      var QUICK_COLORS = [
+        '#6366f1', // Indigo
+        '#10b981', // Emerald
+        '#f59e0b', // Amber
+        '#ec4899', // Pink
+        '#06b6d4', // Cyan
+        '#8b5cf6', // Violet
+        '#ef4444', // Red
+        '#84cc16', // Lime
+        '#f97316', // Orange
+        '#38bdf8'  // Sky
+      ];
+
+      function normalizeHex(hex) {
+        if (!hex || typeof hex !== 'string') return '#6366f1';
+        var clean = hex.trim();
+        if (clean.charAt(0) !== '#') clean = '#' + clean;
+        if (/^#[0-9A-Fa-f]{6}$/.test(clean)) return clean.toLowerCase();
+        if (/^#[0-9A-Fa-f]{3}$/.test(clean)) {
+          return '#' + clean[1] + clean[1] + clean[2] + clean[2] + clean[3] + clean[3];
+        }
+        return '#6366f1';
       }
 
-      return { scheduleMap, pendingDebts, skipEvents };
-    }
+      function getTextContrastColor(hex) {
+        var c = normalizeHex(hex).substring(1);
+        var r = parseInt(c.substring(0, 2), 16) / 255;
+        var g = parseInt(c.substring(2, 4), 16) / 255;
+        var b = parseInt(c.substring(4, 6), 16) / 255;
+        var srgb = function (v) {
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        };
+        var lum = 0.2126 * srgb(r) + 0.7152 * srgb(g) + 0.0722 * srgb(b);
+        return lum > 0.44 ? '#020617' : '#ffffff';
+      }
 
-    // =========================================================================
-    // 5. STATO UI & RENDERING CALENDARIO
-    // =========================================================================
-    let currentViewDate = new Date();
-    currentViewDate.setDate(1);
-    let selectedDayISO = null;
+      function hexToRgba(hex, alpha) {
+        var c = normalizeHex(hex).substring(1);
+        var r = parseInt(c.substring(0, 2), 16);
+        var g = parseInt(c.substring(2, 4), 16);
+        var b = parseInt(c.substring(4, 6), 16);
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+      }
 
-    function renderAll() {
-      document.getElementById('headerGroupName').textContent = appState.groupName || 'Turni Auto';
-      document.getElementById('headerSubInfo').textContent = `${appState.drivers.length} partecipanti • Lun-Ven`;
+      function pickUnusedColor(members) {
+        var used = {};
+        (members || []).forEach(function (m) {
+          used[normalizeHex(m.color)] = true;
+        });
+        for (var i = 0; i < QUICK_COLORS.length; i++) {
+          if (!used[QUICK_COLORS[i]]) return QUICK_COLORS[i];
+        }
+        return QUICK_COLORS[(members ? members.length : 0) % QUICK_COLORS.length];
+      }
 
-      // Calcoliamo il calendario fino a 6 mesi oltre la vista corrente per avere proiezioni future
-      const calcEnd = new Date(currentViewDate.getFullYear(), currentViewDate.getMonth() + 6, 0);
-      const todayPlus6 = new Date();
-      todayPlus6.setMonth(todayPlus6.getMonth() + 6);
-      const maxEnd = calcEnd > todayPlus6 ? calcEnd : todayPlus6;
+      function formatNotifySummary(mode, time) {
+        if (mode === 'disabled') return 'Notifica disattivata';
+        if (mode === 'same_morning') return 'Mattina stessa • ' + (time || '07:00');
+        return 'Sera prima • ' + (time || '20:00');
+      }
 
-      const { scheduleMap, pendingDebts, skipEvents } = computeSchedule(formatDateISO(maxEnd));
+      // =========================================================================
+      // 3. DATE & FESTIVITÀ NAZIONALI ITALIANE (ALGORITMO MEEUS/BUTCHER)
+      // =========================================================================
+      function toISODate(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
 
-      renderNextShiftBanner(scheduleMap);
-      renderCalendar(scheduleMap);
-      renderLedger(pendingDebts, skipEvents);
-      renderDriversTab(scheduleMap);
-      checkEveningReminder(scheduleMap);
-    }
+      function parseISODate(iso) {
+        var parts = iso.split('-');
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      }
 
-    function renderNextShiftBanner(scheduleMap) {
-      const today = new Date();
-      const tomorrow = new Date(today);
-      tomorrow.setDate(today.getDate() + 1);
+      function computeEasterSunday(year) {
+        var a = year % 19;
+        var b = Math.floor(year / 100);
+        var c = year % 100;
+        var d = Math.floor(b / 4);
+        var e = b % 4;
+        var f = Math.floor((b + 8) / 25);
+        var g = Math.floor((b - f + 1) / 3);
+        var h = (19 * a + b - d - g + 15) % 30;
+        var i = Math.floor(c / 4);
+        var k = c % 4;
+        var l = (32 + 2 * e + 2 * i - h - k) % 7;
+        var m = Math.floor((a + 11 * h + 22 * l) / 451);
+        var month = Math.floor((h + l - 7 * m + 114) / 31);
+        var day = ((h + l - 7 * m + 114) % 31) + 1;
+        return new Date(year, month - 1, day);
+      }
 
-      // Cerca il prossimo giorno lavorativo partendo da domani (o oggi se non ancora passato)
-      let targetDate = null;
-      let targetInfo = null;
-      let labelPrefix = 'DOMANI GUIDA';
+      var holidayCacheByYear = {};
+      function getHolidayLabel(dateObj, patronDay, patronMonth) {
+        var y = dateObj.getFullYear();
+        if (!holidayCacheByYear[y]) {
+          var h = {};
+          h[y + '-01-01'] = 'Capodanno';
+          h[y + '-01-06'] = 'Epifania';
+          h[y + '-04-25'] = '25 Aprile';
+          h[y + '-05-01'] = '1° Maggio';
+          h[y + '-06-02'] = '2 Giugno';
+          h[y + '-08-15'] = 'Ferragosto';
+          h[y + '-11-01'] = 'Tutti i Santi';
+          h[y + '-12-08'] = 'Immacolata';
+          h[y + '-12-25'] = 'Natale';
+          h[y + '-12-26'] = 'S. Stefano';
 
-      for (let i = 1; i <= 30; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() + i);
-        const iso = formatDateISO(d);
-        if (scheduleMap[iso] && scheduleMap[iso].type === 'workday') {
-          targetDate = d;
-          targetInfo = scheduleMap[iso];
-          labelPrefix = (i === 1) ? 'DOMANI GUIDA' : `PROSSIMO TURNO (${d.toLocaleDateString('it-IT', { weekday: 'short' }).toUpperCase()})`;
-          break;
+          var easter = computeEasterSunday(y);
+          var easterMonday = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 1);
+          h[toISODate(easter)] = 'Pasqua';
+          h[toISODate(easterMonday)] = 'Pasquetta';
+          holidayCacheByYear[y] = h;
+        }
+
+        var iso = toISODate(dateObj);
+        if (holidayCacheByYear[y][iso]) {
+          return holidayCacheByYear[y][iso];
+        }
+
+        if (patronDay && patronMonth) {
+          if (dateObj.getDate() === Number(patronDay) && (dateObj.getMonth() + 1) === Number(patronMonth)) {
+            return 'Santo Patrono';
+          }
+        }
+        return null;
+      }
+
+      function getFirstWorkdayOfCurrentMonthISO() {
+        var now = new Date();
+        var cursor = new Date(now.getFullYear(), now.getMonth(), 1);
+        for (var i = 0; i < 15; i++) {
+          var dow = cursor.getDay();
+          if (dow !== 0 && dow !== 6 && !getHolidayLabel(cursor, '', '')) {
+            return toISODate(cursor);
+          }
+          cursor.setDate(cursor.getDate() + 1);
+        }
+        return toISODate(new Date(now.getFullYear(), now.getMonth(), 1));
+      }
+
+      // =========================================================================
+      // 4. STATO & PERSISTENZA LOCALSTORAGE (IN TRY/CATCH)
+      // =========================================================================
+      var STORAGE_KEY = 'turni_auto_pwa_v4';
+
+      function getDefaultState() {
+        return {
+          members: [
+            { id: 'u1', name: 'Marco', color: '#6366f1', notifyMode: 'same_morning', notifyTime: '07:00' },
+            { id: 'u2', name: 'Luca', color: '#10b981', notifyMode: 'evening_before', notifyTime: '20:00' },
+            { id: 'u3', name: 'Andrea', color: '#f59e0b', notifyMode: 'evening_before', notifyTime: '20:30' },
+            { id: 'u4', name: 'Giovanni', color: '#ec4899', notifyMode: 'same_morning', notifyTime: '06:45' }
+          ],
+          startDate: getFirstWorkdayOfCurrentMonthISO(),
+          patronDay: '',
+          patronMonth: '',
+          extraHolidays: [],
+          skips: {},
+          waivedDebts: [],
+          notificationsEnabled: true,
+          sentNotifications: {}
+        };
+      }
+
+      var appState = getDefaultState();
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            appState = getDefaultState();
+            saveState();
+            return;
+          }
+          var parsed = JSON.parse(raw);
+          var def = getDefaultState();
+          var members = Array.isArray(parsed.members) && parsed.members.length > 0
+            ? parsed.members.map(function (m, idx) {
+                var mode = (m.notifyMode === 'same_morning' || m.notifyMode === 'evening_before' || m.notifyMode === 'disabled')
+                  ? m.notifyMode
+                  : 'evening_before';
+                return {
+                  id: m.id || ('u_' + idx + '_' + Date.now()),
+                  name: m.name || ('Utente ' + (idx + 1)),
+                  color: normalizeHex(m.color || QUICK_COLORS[idx % QUICK_COLORS.length]),
+                  notifyMode: mode,
+                  notifyTime: m.notifyTime || (mode === 'same_morning' ? '07:00' : '20:00')
+                };
+              })
+            : def.members;
+
+          appState = {
+            members: members,
+            startDate: parsed.startDate || def.startDate,
+            patronDay: parsed.patronDay || '',
+            patronMonth: parsed.patronMonth || '',
+            extraHolidays: Array.isArray(parsed.extraHolidays) ? parsed.extraHolidays : [],
+            skips: parsed.skips && typeof parsed.skips === 'object' ? parsed.skips : {},
+            waivedDebts: Array.isArray(parsed.waivedDebts) ? parsed.waivedDebts : [],
+            notificationsEnabled: typeof parsed.notificationsEnabled === 'boolean' ? parsed.notificationsEnabled : true,
+            sentNotifications: parsed.sentNotifications && typeof parsed.sentNotifications === 'object' ? parsed.sentNotifications : {}
+          };
+        } catch (err) {
+          appState = getDefaultState();
         }
       }
 
-      const avatarEl = document.getElementById('nextDriverAvatar');
-      const labelEl = document.getElementById('nextShiftLabel');
-      const badgeEl = document.getElementById('nextShiftBadge');
-      const nameEl = document.getElementById('nextDriverName');
-      const dateEl = document.getElementById('nextShiftDateText');
-
-      if (!targetInfo || !targetInfo.assignedDriver) {
-        avatarEl.textContent = '?';
-        avatarEl.style.backgroundColor = '#64748b';
-        nameEl.textContent = 'Nessun turno programmato';
-        dateEl.textContent = 'Aggiungi partecipanti nella scheda dedicata';
-        badgeEl.classList.add('hidden');
-        return;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          // Storage non disponibile in ambienti restrittivi
+        }
       }
 
-      const driver = targetInfo.assignedDriver;
-      avatarEl.textContent = driver.name.substring(0, 2).toUpperCase();
-      avatarEl.style.backgroundColor = driver.color;
-      labelEl.textContent = labelPrefix;
-      nameEl.textContent = driver.name;
+      // =========================================================================
+      // 5. ALGORITMO DETERMINISTICO DI ROTAZIONE, SALTI E RECUPERI (FIFO)
+      // =========================================================================
+      function computeFullSchedule(endLimitISO) {
+        var scheduleByDay = {};
+        var openDebts = [];
+        var recoveryHistory = [];
 
-      const formattedDate = targetDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
-      if (targetInfo.isRecovery && targetInfo.recoveryForDriver) {
-        badgeEl.classList.remove('hidden');
-        badgeEl.textContent = `Recupero per ${targetInfo.recoveryForDriver.name}`;
-        dateEl.textContent = `${formattedDate} (compensa salto)`;
-      } else {
-        badgeEl.classList.add('hidden');
-        dateEl.textContent = formattedDate;
+        var members = appState.members || [];
+        var membersById = {};
+        members.forEach(function (m) {
+          membersById[m.id] = m;
+        });
+
+        if (members.length === 0) {
+          return {
+            scheduleByDay: scheduleByDay,
+            openDebts: openDebts,
+            recoveryHistory: recoveryHistory
+          };
+        }
+
+        var start = parseISODate(appState.startDate);
+        var end = parseISODate(endLimitISO);
+
+        var extraSet = {};
+        appState.extraHolidays.forEach(function (d) { extraSet[d] = true; });
+
+        var waivedSet = {};
+        appState.waivedDebts.forEach(function (w) { waivedSet[w] = true; });
+
+        var count = members.length;
+        var turnIndex = 0;
+        var cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+
+        while (cursor <= end) {
+          var iso = toISODate(cursor);
+          var dow = cursor.getDay();
+          var isWeekend = (dow === 0 || dow === 6);
+          var holidayName = getHolidayLabel(cursor, appState.patronDay, appState.patronMonth);
+          var isExtra = Boolean(extraSet[iso]);
+
+          if (isWeekend) {
+            scheduleByDay[iso] = { iso: iso, type: 'weekend' };
+          } else if (holidayName) {
+            scheduleByDay[iso] = { iso: iso, type: 'holiday', label: holidayName };
+          } else if (isExtra) {
+            scheduleByDay[iso] = { iso: iso, type: 'extra', label: 'Extra Festivo' };
+          } else {
+            var naturalMember = members[turnIndex % count];
+            var assignedMember = naturalMember;
+            var isRecovery = false;
+            var recoveryFor = null;
+            var matchedDebt = null;
+
+            // Controlla coda debiti FIFO: se qualcuno deve un turno al titolare naturale
+            var debtIdx = -1;
+            for (var i = 0; i < openDebts.length; i++) {
+              var cand = openDebts[i];
+              if (cand.creditorId === naturalMember.id && membersById[cand.debtorId]) {
+                debtIdx = i;
+                break;
+              }
+            }
+
+            if (debtIdx !== -1) {
+              matchedDebt = openDebts.splice(debtIdx, 1)[0];
+              assignedMember = membersById[matchedDebt.debtorId];
+              isRecovery = true;
+              recoveryFor = naturalMember;
+            }
+
+            // Controlla se su questo giorno è registrato un salto
+            var skipEntry = appState.skips[iso];
+            var isSkipped = false;
+            var skippedMember = null;
+
+            if (skipEntry && count > 1) {
+              isSkipped = true;
+              skippedMember = assignedMember;
+
+              var subIdx = (turnIndex + 1) % count;
+              if (members[subIdx].id === skippedMember.id) {
+                subIdx = (subIdx + 1) % count;
+              }
+              var substitute = members[subIdx];
+
+              if (isRecovery && matchedDebt) {
+                // Il debitore ha saltato nel giorno del recupero: rimettiamo il debito in cima
+                openDebts.unshift(matchedDebt);
+                if (substitute.id !== naturalMember.id) {
+                  var dId1 = iso + '_' + skippedMember.id + '_' + substitute.id;
+                  if (!waivedSet[dId1]) {
+                    openDebts.push({
+                      id: dId1,
+                      skipDate: iso,
+                      debtorId: skippedMember.id,
+                      creditorId: substitute.id
+                    });
+                  }
+                }
+                isRecovery = false;
+                recoveryFor = null;
+              } else {
+                var dId2 = iso + '_' + skippedMember.id + '_' + substitute.id;
+                if (!waivedSet[dId2]) {
+                  openDebts.push({
+                    id: dId2,
+                    skipDate: iso,
+                    debtorId: skippedMember.id,
+                    creditorId: substitute.id
+                  });
+                }
+              }
+
+              assignedMember = substitute;
+            } else if (isRecovery && matchedDebt) {
+              recoveryHistory.push({
+                debtId: matchedDebt.id,
+                skipDate: matchedDebt.skipDate,
+                recoveryDate: iso,
+                debtor: assignedMember,
+                creditor: recoveryFor
+              });
+            }
+
+            scheduleByDay[iso] = {
+              iso: iso,
+              type: 'workday',
+              naturalMember: naturalMember,
+              assignedMember: assignedMember,
+              isRecovery: isRecovery,
+              recoveryFor: recoveryFor,
+              isSkipped: isSkipped,
+              skippedMember: skippedMember
+            };
+
+            turnIndex++;
+          }
+
+          cursor.setDate(cursor.getDate() + 1);
+        }
+
+        return {
+          scheduleByDay: scheduleByDay,
+          openDebts: openDebts,
+          recoveryHistory: recoveryHistory
+        };
       }
 
-      // Salva riferimento globale per condivisione rapida
-      window.currentNextShift = { date: targetDate, info: targetInfo, formattedDate };
-    }
+      // =========================================================================
+      // 6. STATO UI & RENDERING
+      // =========================================================================
+      var currentMonthDate = new Date();
+      currentMonthDate = new Date(currentMonthDate.getFullYear(), currentMonthDate.getMonth(), 1);
+      var lastComputed = { scheduleByDay: {}, openDebts: [], recoveryHistory: [] };
+      var nextShiftInfo = null;
 
-    function renderCalendar(scheduleMap) {
-      const year = currentViewDate.getFullYear();
-      const month = currentViewDate.getMonth();
-
-      const monthName = currentViewDate.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-      document.getElementById('currentMonthLabel').textContent = monthName;
-
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-
-      const firstDay = new Date(year, month, 1);
-      // Converti getDay (0=Dom..6=Sab) in indice Lun=0..Dom=6
-      let startPad = firstDay.getDay() - 1;
-      if (startPad < 0) startPad = 6;
-
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const todayISO = formatDateISO(new Date());
-
-      for (let p = 0; p < startPad; p++) {
-        const emptyCell = document.createElement('div');
-        emptyCell.className = 'h-16 rounded-xl bg-slate-50/50';
-        grid.appendChild(emptyCell);
+      function getHorizonDateISO() {
+        var now = new Date();
+        var future18Months = new Date(now.getFullYear(), now.getMonth() + 18, 0);
+        var viewPlus6Months = new Date(currentMonthDate.getFullYear(), currentMonthDate.getMonth() + 6, 0);
+        return toISODate(viewPlus6Months > future18Months ? viewPlus6Months : future18Months);
       }
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateObj = new Date(year, month, d);
-        const iso = formatDateISO(dateObj);
-        const info = scheduleMap[iso];
-        const isToday = (iso === todayISO);
+      function refreshUI() {
+        lastComputed = computeFullSchedule(getHorizonDateISO());
+        renderHeaderBanner(lastComputed.scheduleByDay);
+        renderCalendar(lastComputed.scheduleByDay);
+        renderMembersTab();
+        renderRecoveriesTab(lastComputed);
+        renderSettingsTab();
+        checkIndividualNotifications(lastComputed.scheduleByDay);
+      }
 
-        const cell = document.createElement('button');
-        cell.onclick = () => openDayModal(iso, info);
-        cell.className = `h-16 rounded-xl p-1 flex flex-col items-center justify-between border transition active:scale-95 relative overflow-hidden ${
-          isToday ? 'ring-2 ring-brand-600 border-brand-600 bg-brand-50/40' : 'border-slate-100 bg-white hover:bg-slate-50'
-        }`;
+      function renderHeaderBanner(scheduleByDay) {
+        document.getElementById('headerSub').textContent = 'Carpooling & Recuperi • ' + appState.members.length + ' partecipanti';
 
-        // Numero giorno
-        const dayNum = document.createElement('span');
-        dayNum.className = `text-xs font-bold leading-none ${
-          isToday ? 'text-brand-700' : (info && (info.type === 'weekend' || info.type === 'holiday' || info.type === 'extra_holiday') ? 'text-rose-500' : 'text-slate-700')
-        }`;
-        dayNum.textContent = d;
-        cell.appendChild(dayNum);
+        var today = new Date();
+        var foundDate = null;
+        var foundDay = null;
+        var dayDiff = 0;
+
+        for (var i = 0; i <= 60; i++) {
+          var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+          var iso = toISODate(d);
+          if (scheduleByDay[iso] && scheduleByDay[iso].type === 'workday') {
+            foundDate = d;
+            foundDay = scheduleByDay[iso];
+            dayDiff = i;
+            break;
+          }
+        }
+
+        var avatarEl = document.getElementById('nextAvatar');
+        var tagEl = document.getElementById('nextTag');
+        var recBadgeEl = document.getElementById('nextRecBadge');
+        var driverBadgeEl = document.getElementById('nextDriverBadge');
+        var dateLabelEl = document.getElementById('nextDateLabel');
+
+        if (!foundDay || !foundDay.assignedMember) {
+          avatarEl.textContent = '?';
+          avatarEl.style.backgroundColor = '#4f46e5';
+          avatarEl.style.color = '#ffffff';
+          tagEl.textContent = 'Prossimo Turno';
+          driverBadgeEl.textContent = 'Nessun autista';
+          driverBadgeEl.style.backgroundColor = '#334155';
+          driverBadgeEl.style.color = '#ffffff';
+          dateLabelEl.textContent = 'Aggiungi partecipanti';
+          recBadgeEl.classList.add('hidden');
+          nextShiftInfo = null;
+          return;
+        }
+
+        var drv = foundDay.assignedMember;
+        var txtColor = getTextContrastColor(drv.color);
+
+        avatarEl.textContent = drv.name.substring(0, 2).toUpperCase();
+        avatarEl.style.backgroundColor = drv.color;
+        avatarEl.style.color = txtColor;
+
+        if (dayDiff === 0) tagEl.textContent = 'Oggi Guida';
+        else if (dayDiff === 1) tagEl.textContent = 'Domani Guida';
+        else tagEl.textContent = 'Prossimo Turno';
+
+        driverBadgeEl.textContent = drv.name;
+        driverBadgeEl.style.backgroundColor = drv.color;
+        driverBadgeEl.style.color = txtColor;
+
+        var shortDate = foundDate.toLocaleDateString('it-IT', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'short'
+        });
+        dateLabelEl.textContent = shortDate.charAt(0).toUpperCase() + shortDate.slice(1);
+
+        if (foundDay.isRecovery && foundDay.recoveryFor) {
+          recBadgeEl.classList.remove('hidden');
+          recBadgeEl.textContent = 'Recupero per ' + foundDay.recoveryFor.name;
+        } else {
+          recBadgeEl.classList.add('hidden');
+        }
+
+        nextShiftInfo = {
+          driver: drv,
+          longDate: foundDate.toLocaleDateString('it-IT', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+          }),
+          isRecovery: foundDay.isRecovery,
+          recoveryFor: foundDay.recoveryFor
+        };
+      }
+
+      function renderCalendar(scheduleByDay) {
+        var year = currentMonthDate.getFullYear();
+        var month = currentMonthDate.getMonth();
+
+        var monthText = currentMonthDate.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+        document.getElementById('monthTitle').textContent = monthText;
+
+        var grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        var firstDay = new Date(year, month, 1);
+        var startOffset = firstDay.getDay() - 1;
+        if (startOffset < 0) startOffset = 6;
+
+        var totalDays = new Date(year, month + 1, 0).getDate();
+        var todayISO = toISODate(new Date());
+
+        for (var p = 0; p < startOffset; p++) {
+          var emptyCell = document.createElement('div');
+          emptyCell.className = 'h-16 rounded-xl bg-slate-950/40';
+          grid.appendChild(emptyCell);
+        }
+
+        var statsMap = {};
+        appState.members.forEach(function (m) { statsMap[m.id] = 0; });
+
+        for (var day = 1; day <= totalDays; day++) {
+          var dObj = new Date(year, month, day);
+          var iso = toISODate(dObj);
+          var info = scheduleByDay[iso];
+          var isToday = (iso === todayISO);
+
+          var cell = document.createElement('button');
+          cell.type = 'button';
+          cell.setAttribute('data-iso', iso);
+          cell.className = 'h-16 rounded-xl p-1 flex flex-col items-center justify-between border transition active:scale-95 overflow-hidden ' +
+            (isToday ? 'ring-2 ring-indigo-400 border-indigo-400' : 'border-slate-800 bg-slate-950/80 hover:bg-slate-800/70');
+
+          var dayNum = document.createElement('span');
+          dayNum.className = 'text-[11px] font-bold leading-none ' +
+            (isToday ? 'text-indigo-300' : (info && info.type !== 'workday' ? 'text-rose-400' : 'text-slate-300'));
+          dayNum.textContent = String(day);
+          cell.appendChild(dayNum);
+
+          if (!info) {
+            var preSpan = document.createElement('span');
+            preSpan.className = 'text-[9px] text-slate-600';
+            preSpan.textContent = '—';
+            cell.appendChild(preSpan);
+          } else if (info.type === 'weekend') {
+            cell.style.backgroundColor = 'rgba(15,23,42,0.45)';
+            var wkSpan = document.createElement('span');
+            wkSpan.className = 'text-[9px] text-slate-500 font-medium';
+            wkSpan.textContent = 'Riposo';
+            cell.appendChild(wkSpan);
+          } else if (info.type === 'holiday' || info.type === 'extra') {
+            cell.style.backgroundColor = 'rgba(244,63,94,0.14)';
+            cell.style.borderColor = 'rgba(244,63,94,0.35)';
+            var holSpan = document.createElement('span');
+            holSpan.className = 'text-[9px] font-bold text-rose-300 leading-tight text-center line-clamp-2 px-0.5';
+            holSpan.textContent = info.label;
+            cell.appendChild(holSpan);
+          } else if (info.type === 'workday' && info.assignedMember) {
+            var drv = info.assignedMember;
+            statsMap[drv.id] = (statsMap[drv.id] || 0) + 1;
+
+            cell.style.backgroundColor = hexToRgba(drv.color, 0.16);
+            if (!isToday) {
+              cell.style.borderColor = hexToRgba(drv.color, 0.45);
+            }
+
+            var namePill = document.createElement('div');
+            namePill.style.backgroundColor = drv.color;
+            namePill.style.color = getTextContrastColor(drv.color);
+            namePill.className = 'w-full py-0.5 px-1 rounded-md text-[10px] font-extrabold truncate text-center';
+            namePill.textContent = drv.name;
+            cell.appendChild(namePill);
+
+            var tagRow = document.createElement('div');
+            tagRow.className = 'h-3 flex items-center justify-center w-full';
+            if (info.isRecovery) {
+              var recPill = document.createElement('span');
+              recPill.className = 'px-1 rounded text-[8px] font-extrabold uppercase bg-amber-500/25 text-amber-300 border border-amber-400/40 leading-none';
+              recPill.textContent = 'Rec.';
+              tagRow.appendChild(recPill);
+            } else if (info.isSkipped) {
+              var subPill = document.createElement('span');
+              subPill.className = 'px-1 rounded text-[8px] font-bold text-slate-300 bg-slate-800 leading-none';
+              subPill.textContent = 'Sost.';
+              tagRow.appendChild(subPill);
+            }
+            cell.appendChild(tagRow);
+          }
+
+          grid.appendChild(cell);
+        }
+
+        // Riepilogo mensile
+        var statsRow = document.getElementById('monthlyStatsRow');
+        statsRow.innerHTML = '';
+        if (appState.members.length === 0) {
+          statsRow.innerHTML = '<span class="text-xs text-slate-500">Nessun partecipante.</span>';
+        } else {
+          appState.members.forEach(function (m) {
+            var pill = document.createElement('span');
+            pill.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold';
+            pill.style.backgroundColor = m.color;
+            pill.style.color = getTextContrastColor(m.color);
+            pill.textContent = m.name + ': ' + (statsMap[m.id] || 0) + 'g';
+            statsRow.appendChild(pill);
+          });
+        }
+      }
+
+      function renderMembersTab() {
+        var swatchesContainer = document.getElementById('addColorSwatches');
+        var selectedHex = normalizeHex(document.getElementById('newMemberColor').value);
+        swatchesContainer.innerHTML = '';
+
+        QUICK_COLORS.forEach(function (hex) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-pick-color', hex);
+          btn.style.backgroundColor = hex;
+          btn.className = 'h-7 rounded-lg transition active:scale-90 ' +
+            (hex === selectedHex ? 'ring-2 ring-white scale-105' : 'opacity-80 hover:opacity-100');
+          swatchesContainer.appendChild(btn);
+        });
+
+        // Abilita/disabilita orario nel form aggiunta
+        var addMode = document.getElementById('newMemberNotifyMode').value;
+        document.getElementById('newMemberNotifyTime').disabled = (addMode === 'disabled');
+
+        document.getElementById('memberCountLabel').textContent =
+          appState.members.length + (appState.members.length === 1 ? ' persona' : ' persone');
+
+        var listContainer = document.getElementById('membersListContainer');
+        listContainer.innerHTML = '';
+
+        if (appState.members.length === 0) {
+          listContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Aggiungi almeno un partecipante qui sopra.</p>';
+          return;
+        }
+
+        appState.members.forEach(function (member, idx) {
+          var card = document.createElement('div');
+          card.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800';
+
+          var left = document.createElement('div');
+          left.className = 'flex items-center gap-2.5 min-w-0';
+
+          var avatar = document.createElement('div');
+          avatar.className = 'w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0';
+          avatar.style.backgroundColor = member.color;
+          avatar.style.color = getTextContrastColor(member.color);
+          avatar.textContent = String(idx + 1);
+
+          var infoBox = document.createElement('div');
+          infoBox.className = 'min-w-0';
+          var nameP = document.createElement('p');
+          nameP.className = 'text-sm font-bold text-white truncate';
+          nameP.textContent = member.name;
+
+          var subP = document.createElement('p');
+          subP.className = 'text-[11px] text-slate-400 truncate';
+          subP.textContent = formatNotifySummary(member.notifyMode, member.notifyTime);
+
+          infoBox.appendChild(nameP);
+          infoBox.appendChild(subP);
+          left.appendChild(avatar);
+          left.appendChild(infoBox);
+
+          var actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          // Sposta su
+          var btnUp = document.createElement('button');
+          btnUp.type = 'button';
+          btnUp.setAttribute('data-member-action', 'up');
+          btnUp.setAttribute('data-index', String(idx));
+          btnUp.disabled = (idx === 0);
+          btnUp.className = 'p-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-30 text-slate-300';
+          btnUp.title = 'Sposta su';
+          btnUp.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>';
+
+          // Sposta giù
+          var btnDown = document.createElement('button');
+          btnDown.type = 'button';
+          btnDown.setAttribute('data-member-action', 'down');
+          btnDown.setAttribute('data-index', String(idx));
+          btnDown.disabled = (idx === appState.members.length - 1);
+          btnDown.className = 'p-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-30 text-slate-300';
+          btnDown.title = 'Sposta giù';
+          btnDown.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
+
+          // Modifica
+          var btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.setAttribute('data-member-action', 'edit');
+          btnEdit.setAttribute('data-id', member.id);
+          btnEdit.className = 'p-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300';
+          btnEdit.title = 'Modifica nome, colore e notifica';
+          btnEdit.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>';
+
+          // Elimina
+          var btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.setAttribute('data-member-action', 'delete');
+          btnDel.setAttribute('data-id', member.id);
+          btnDel.className = 'p-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-400';
+          btnDel.title = 'Elimina';
+          btnDel.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+
+          actions.appendChild(btnUp);
+          actions.appendChild(btnDown);
+          actions.appendChild(btnEdit);
+          actions.appendChild(btnDel);
+
+          card.appendChild(left);
+          card.appendChild(actions);
+          listContainer.appendChild(card);
+        });
+      }
+
+      function renderRecoveriesTab(computed) {
+        var todayISO = toISODate(new Date());
+        var membersById = {};
+        appState.members.forEach(function (m) { membersById[m.id] = m; });
+
+        var scheduledFuture = computed.recoveryHistory.filter(function (ev) {
+          return ev.recoveryDate >= todayISO;
+        });
+        var completedPast = computed.recoveryHistory.filter(function (ev) {
+          return ev.recoveryDate < todayISO;
+        });
+
+        var totalActive = scheduledFuture.length + computed.openDebts.length;
+        var navBadge = document.getElementById('debtsNavBadge');
+        if (totalActive > 0) {
+          navBadge.textContent = String(totalActive);
+          navBadge.classList.remove('hidden');
+        } else {
+          navBadge.classList.add('hidden');
+        }
+
+        var activeContainer = document.getElementById('activeDebtsContainer');
+        activeContainer.innerHTML = '';
+
+        if (totalActive === 0) {
+          activeContainer.innerHTML =
+            '<div class="p-4 rounded-xl bg-slate-950 border border-dashed border-slate-800 text-center">' +
+              '<p class="text-xs font-bold text-slate-300">Nessun debito in sospeso</p>' +
+              '<p class="text-[11px] text-slate-500 mt-0.5">Tutti i compagni sono in pari con i turni.</p>' +
+            '</div>';
+        } else {
+          scheduledFuture.forEach(function (ev) {
+            activeContainer.appendChild(
+              buildDebtCardElement(ev.debtId, ev.debtor, ev.creditor, ev.skipDate, ev.recoveryDate)
+            );
+          });
+
+          computed.openDebts.forEach(function (d) {
+            var debtor = membersById[d.debtorId];
+            var creditor = membersById[d.creditorId];
+            if (debtor && creditor) {
+              activeContainer.appendChild(
+                buildDebtCardElement(d.id, debtor, creditor, d.skipDate, null)
+              );
+            }
+          });
+        }
+
+        var historyContainer = document.getElementById('historyRecoveriesContainer');
+        historyContainer.innerHTML = '';
+        if (completedPast.length === 0) {
+          historyContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-3">Nessun recupero già completato.</p>';
+        } else {
+          completedPast.slice().reverse().forEach(function (ev) {
+            var item = document.createElement('div');
+            item.className = 'p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs';
+            var recDateStr = parseISODate(ev.recoveryDate).toLocaleDateString('it-IT', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            });
+            item.innerHTML =
+              '<span class="text-slate-300"><strong>' + escapeHtml(ev.debtor.name) + '</strong> ha recuperato per <strong>' + escapeHtml(ev.creditor.name) + '</strong></span>' +
+              '<span class="text-[11px] text-emerald-400 font-bold shrink-0">' + recDateStr + '</span>';
+            historyContainer.appendChild(item);
+          });
+        }
+      }
+
+      function buildDebtCardElement(debtId, debtor, creditor, skipDateISO, recoveryDateISO) {
+        var box = document.createElement('div');
+        box.className = 'p-3 rounded-xl bg-slate-950 border border-amber-500/35 space-y-2';
+
+        var topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2 flex-wrap';
+
+        var desc = document.createElement('div');
+        desc.className = 'flex items-center gap-1.5 text-xs flex-wrap';
+
+        var debPill = document.createElement('span');
+        debPill.className = 'px-2 py-0.5 rounded-md font-extrabold';
+        debPill.style.backgroundColor = debtor.color;
+        debPill.style.color = getTextContrastColor(debtor.color);
+        debPill.textContent = debtor.name;
+
+        var txtMid = document.createElement('span');
+        txtMid.className = 'text-slate-300';
+        txtMid.textContent = 'deve 1 turno a';
+
+        var credPill = document.createElement('span');
+        credPill.className = 'px-2 py-0.5 rounded-md font-extrabold';
+        credPill.style.backgroundColor = creditor.color;
+        credPill.style.color = getTextContrastColor(creditor.color);
+        credPill.textContent = creditor.name;
+
+        desc.appendChild(debPill);
+        desc.appendChild(txtMid);
+        desc.appendChild(credPill);
+
+        var btnWaive = document.createElement('button');
+        btnWaive.type = 'button';
+        btnWaive.setAttribute('data-waive-id', debtId);
+        btnWaive.className = 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold';
+        btnWaive.textContent = 'Salda';
+
+        topRow.appendChild(desc);
+        topRow.appendChild(btnWaive);
+
+        var bottomRow = document.createElement('div');
+        bottomRow.className = 'flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800 pt-1.5';
+        var skipStr = parseISODate(skipDateISO).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+        var recStr = recoveryDateISO
+          ? ('Recupero: ' + parseISODate(recoveryDateISO).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }))
+          : 'In coda prossimo turno';
+
+        bottomRow.innerHTML = '<span>Salto del ' + skipStr + '</span><span class="text-amber-300 font-semibold">' + recStr + '</span>';
+
+        box.appendChild(topRow);
+        box.appendChild(bottomRow);
+        return box;
+      }
+
+      function renderSettingsTab() {
+        document.getElementById('settingStartDate').value = appState.startDate;
+        document.getElementById('settingPatronDay').value = appState.patronDay || '';
+        document.getElementById('settingPatronMonth').value = appState.patronMonth || '';
+        document.getElementById('settingNotificationsEnabled').checked = Boolean(appState.notificationsEnabled);
+
+        var statusEl = document.getElementById('notifPermStatus');
+        try {
+          if (!('Notification' in window)) {
+            statusEl.textContent = 'Notifiche browser non supportate in questa finestra (attivo banner in-app).';
+          } else if (Notification.permission === 'granted') {
+            statusEl.textContent = 'Permesso notifiche: Attivo (pronto per gli avvisi individuali).';
+          } else if (Notification.permission === 'denied') {
+            statusEl.textContent = 'Permesso notifiche: Bloccato dal browser (verrà mostrato il banner in-app).';
+          } else {
+            statusEl.textContent = 'Permesso notifiche: Non ancora concesso. Tocca "Invia notifica di prova" per attivarlo.';
+          }
+        } catch (err) {
+          statusEl.textContent = 'Modalità anteprima: attivo banner in-app.';
+        }
+      }
+
+      // =========================================================================
+      // 7. MODAL DETTAGLIO GIORNO
+      // =========================================================================
+      function openDayModal(iso) {
+        var info = lastComputed.scheduleByDay[iso];
+        var dateObj = parseISODate(iso);
+        var fullDate = dateObj.toLocaleDateString('it-IT', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+
+        document.getElementById('dayModalDate').textContent = fullDate;
+        var titleEl = document.getElementById('dayModalTitle');
+        var bodyEl = document.getElementById('dayModalContent');
+        bodyEl.innerHTML = '';
 
         if (!info) {
-          // Prima della data di inizio rotazione
-          const sub = document.createElement('span');
-          sub.className = 'text-[9px] text-slate-300';
-          sub.textContent = '-';
-          cell.appendChild(sub);
+          titleEl.textContent = 'Data precedente all’inizio';
+          bodyEl.innerHTML = '<p class="text-xs text-slate-400">La rotazione inizia il <strong>' + appState.startDate + '</strong>.</p>';
         } else if (info.type === 'weekend') {
-          cell.classList.add('bg-slate-50/90');
-          const sub = document.createElement('span');
-          sub.className = 'text-[9px] font-medium text-slate-400';
-          sub.textContent = 'Riposo';
-          cell.appendChild(sub);
-        } else if (info.type === 'holiday' || info.type === 'extra_holiday') {
-          cell.classList.add('bg-rose-50/80', 'border-rose-100');
-          const badge = document.createElement('span');
-          badge.className = 'text-[9px] font-bold text-rose-600 leading-tight text-center line-clamp-2 px-0.5';
-          badge.textContent = info.type === 'extra_holiday' ? 'Extra Fest.' : info.holidayName;
-          cell.appendChild(badge);
-        } else if (info.type === 'workday' && info.assignedDriver) {
-          const drv = info.assignedDriver;
+          titleEl.textContent = 'Weekend (Riposo)';
+          bodyEl.innerHTML = '<p class="text-xs text-slate-400">I turni di carpooling sono attivi dal lunedì al venerdì.</p>';
+        } else if (info.type === 'holiday') {
+          titleEl.textContent = 'Festività: ' + info.label;
+          bodyEl.innerHTML = '<p class="text-xs text-slate-400">Giorno festivo nazionale/locale. La rotazione slitta automaticamente al prossimo giorno lavorativo.</p>';
+        } else if (info.type === 'extra') {
+          titleEl.textContent = 'Extra Festivo / Chiusura';
+          var pExtra = document.createElement('p');
+          pExtra.className = 'text-xs text-slate-300';
+          pExtra.textContent = 'Questo giorno è impostato come Extra Festivo e la rotazione è slittata senza perdere turni.';
 
-          // Pillola nome autista
-          const pill = document.createElement('div');
-          pill.style.backgroundColor = drv.color;
-          pill.className = 'w-full py-0.5 px-1 rounded-md text-white text-[10px] font-bold truncate text-center shadow-2xs';
-          pill.textContent = drv.name;
-          cell.appendChild(pill);
+          var btnRemoveExtra = document.createElement('button');
+          btnRemoveExtra.type = 'button';
+          btnRemoveExtra.className = 'w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition';
+          btnRemoveExtra.textContent = 'Rimuovi Extra Festivo';
+          btnRemoveExtra.addEventListener('click', function () {
+            toggleExtraHoliday(iso);
+            closeDayModal();
+          });
 
-          // Indicatori inferiori (Recupero o Salto)
-          const footerTag = document.createElement('div');
-          footerTag.className = 'h-3 flex items-center justify-center w-full';
-          if (info.isRecovery) {
-            footerTag.innerHTML = `<span class="text-[8px] font-extrabold uppercase tracking-tighter text-amber-700 bg-amber-100 px-1 rounded">Rec.</span>`;
-          } else if (info.isSkipped) {
-            footerTag.innerHTML = `<span class="text-[8px] font-bold text-slate-500">Sost.</span>`;
+          bodyEl.appendChild(pExtra);
+          bodyEl.appendChild(btnRemoveExtra);
+        } else if (info.type === 'workday' && info.assignedMember) {
+          var drv = info.assignedMember;
+          var txtColor = getTextContrastColor(drv.color);
+          titleEl.textContent = 'Turno Lavorativo';
+
+          var driverCard = document.createElement('div');
+          driverCard.className = 'p-3.5 rounded-2xl border flex items-center gap-3';
+          driverCard.style.backgroundColor = hexToRgba(drv.color, 0.16);
+          driverCard.style.borderColor = hexToRgba(drv.color, 0.45);
+          driverCard.innerHTML =
+            '<div class="w-12 h-12 rounded-xl flex items-center justify-center font-extrabold text-base shrink-0" style="background:' + drv.color + '; color:' + txtColor + '">' +
+              escapeHtml(drv.name.substring(0, 2).toUpperCase()) +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<p class="text-[11px] text-slate-400 font-medium">Autista di turno</p>' +
+              '<p class="text-base font-extrabold text-white truncate">' + escapeHtml(drv.name) + '</p>' +
+              '<p class="text-[11px] text-slate-300">' + escapeHtml(formatNotifySummary(drv.notifyMode, drv.notifyTime)) + '</p>' +
+            '</div>';
+          bodyEl.appendChild(driverCard);
+
+          if (info.isRecovery && info.recoveryFor) {
+            var recAlert = document.createElement('div');
+            recAlert.className = 'p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200';
+            recAlert.innerHTML = '<strong>Recupero per ' + escapeHtml(info.recoveryFor.name) + ':</strong> ' + escapeHtml(drv.name) + ' sta compensando un turno saltato in precedenza.';
+            bodyEl.appendChild(recAlert);
           }
-          cell.appendChild(footerTag);
-        }
 
-        grid.appendChild(cell);
-      }
-    }
+          if (info.isSkipped && info.skippedMember) {
+            var skipAlert = document.createElement('div');
+            skipAlert.className = 'p-3 rounded-xl bg-indigo-500/15 border border-indigo-500/35 text-xs text-indigo-200';
+            skipAlert.innerHTML = '<strong>Turno saltato da ' + escapeHtml(info.skippedMember.name) + ':</strong> guida <strong>' + escapeHtml(drv.name) + '</strong> con recupero già programmato.';
+            bodyEl.appendChild(skipAlert);
 
-    function renderLedger(pendingDebts, skipEvents) {
-      const badgeCount = document.getElementById('debtBadgeCount');
-      if (pendingDebts.length > 0) {
-        badgeCount.textContent = pendingDebts.length;
-        badgeCount.classList.remove('hidden');
-      } else {
-        badgeCount.classList.add('hidden');
-      }
-
-      const activeList = document.getElementById('activeDebtsList');
-      if (pendingDebts.length === 0) {
-        activeList.innerHTML = `
-          <div class="text-center py-5 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            <p class="text-xs font-semibold text-slate-500">Nessun recupero in sospeso</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Tutti i turni sono in pari!</p>
-          </div>`;
-      } else {
-        activeList.innerHTML = pendingDebts.map(debt => {
-          const debtor = appState.drivers.find(d => d.id === debt.debtorId);
-          const creditor = appState.drivers.find(d => d.id === debt.creditorId);
-          if (!debtor || !creditor) return '';
-          return `
-            <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/80 border border-amber-200/80">
-              <div class="flex items-center gap-2 text-xs">
-                <span class="font-bold text-slate-900 px-2 py-0.5 rounded-md text-white" style="background:${debtor.color}">${debtor.name}</span>
-                <span class="text-slate-600 font-medium">deve 1 turno a</span>
-                <span class="font-bold text-slate-900 px-2 py-0.5 rounded-md text-white" style="background:${creditor.color}">${creditor.name}</span>
-              </div>
-              <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-1 rounded-lg">In coda</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const historyList = document.getElementById('skipHistoryList');
-      if (skipEvents.length === 0) {
-        historyList.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Nessun evento registrato finora.</p>`;
-      } else {
-        historyList.innerHTML = skipEvents.slice().reverse().map(ev => {
-          const dStr = parseDateISO(ev.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-          if (ev.type === 'recovery_completed') {
-            return `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100 text-xs">
-                <div>
-                  <span class="font-bold text-emerald-800">${dStr}:</span>
-                  <span class="text-slate-700"><strong>${ev.debtor.name}</strong> recupera il turno per <strong>${ev.creditor.name}</strong></span>
-                </div>
-                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Recupero</span>
-              </div>
-            `;
-          } else {
-            return `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
-                <div>
-                  <span class="font-bold text-slate-800">${dStr}:</span>
-                  <span class="text-slate-600"><strong>${ev.skippedDriver.name}</strong> ha saltato → guida <strong>${ev.substituteDriver.name}</strong></span>
-                </div>
-                <button onclick="undoSkip('${ev.date}')" class="text-[11px] font-semibold text-rose-600 hover:underline px-2 py-1">Annulla</button>
-              </div>
-            `;
+            var btnRestore = document.createElement('button');
+            btnRestore.type = 'button';
+            btnRestore.className = 'w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition';
+            btnRestore.textContent = 'Annulla salto (ripristina ' + info.skippedMember.name + ')';
+            btnRestore.addEventListener('click', function () {
+              delete appState.skips[iso];
+              saveState();
+              closeDayModal();
+              refreshUI();
+              showToast('Salto annullato.');
+            });
+            bodyEl.appendChild(btnRestore);
+          } else if (appState.members.length > 1) {
+            var btnSkip = document.createElement('button');
+            btnSkip.type = 'button';
+            btnSkip.className = 'w-full py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition';
+            btnSkip.textContent = 'Salta turno & Programma recupero';
+            btnSkip.addEventListener('click', function () {
+              appState.skips[iso] = { skippedId: drv.id, createdAt: Date.now() };
+              saveState();
+              closeDayModal();
+              refreshUI();
+              showToast('Salto registrato e recupero programmato!');
+            });
+            bodyEl.appendChild(btnSkip);
           }
-        }).join('');
-      }
-    }
 
-    function renderDriversTab(scheduleMap) {
-      const list = document.getElementById('driversList');
-      list.innerHTML = appState.drivers.map((drv, idx) => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-2xs" style="background:${drv.color}">
-              ${idx + 1}
-            </div>
-            <span class="font-bold text-sm text-slate-800">${drv.name}</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <button onclick="moveDriver(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-200 disabled:opacity-30 text-slate-600">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
-            </button>
-            <button onclick="moveDriver(${idx}, 1)" ${idx === appState.drivers.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-slate-200 disabled:opacity-30 text-slate-600">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <button onclick="removeDriver('${drv.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-500 ml-1">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      // Calcolo statistiche del mese visibile
-      const year = currentViewDate.getFullYear();
-      const month = currentViewDate.getMonth();
-      const counts = {};
-      appState.drivers.forEach(d => counts[d.id] = 0);
-
-      Object.entries(scheduleMap).forEach(([iso, info]) => {
-        const d = parseDateISO(iso);
-        if (d.getFullYear() === year && d.getMonth() === month && info.type === 'workday' && info.assignedDriver) {
-          counts[info.assignedDriver.id] = (counts[info.assignedDriver.id] || 0) + 1;
-        }
-      });
-
-      const statsEl = document.getElementById('monthlyStatsList');
-      statsEl.innerHTML = appState.drivers.map(drv => `
-        <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full" style="background:${drv.color}"></span>
-            <span class="font-semibold text-slate-700">${drv.name}</span>
-          </div>
-          <span class="font-bold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-full">${counts[drv.id] || 0} giorni</span>
-        </div>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 6. INTERAZIONI UTENTE (AZIONI SUL GIORNO, PARTECIPANTI, IMPOSTAZIONI)
-    // =========================================================================
-    function openDayModal(iso, info) {
-      selectedDayISO = iso;
-      const dateObj = parseDateISO(iso);
-      const formatted = dateObj.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-      document.getElementById('modalDateBadge').textContent = formatted;
-      const titleEl = document.getElementById('modalTitle');
-      const contentEl = document.getElementById('modalContent');
-
-      if (!info) {
-        titleEl.textContent = 'Giorno precedente all’inizio';
-        contentEl.innerHTML = `<p class="text-xs text-slate-500">La rotazione inizia il ${appState.startDate}. Puoi modificare la data di inizio nelle impostazioni.</p>`;
-      } else if (info.type === 'weekend') {
-        titleEl.textContent = 'Fine Settimana';
-        contentEl.innerHTML = `<p class="text-xs text-slate-500">I turni di viaggio sono attivi solo nei giorni lavorativi (Lunedì - Venerdì).</p>`;
-      } else if (info.type === 'holiday') {
-        titleEl.textContent = `Festività: ${info.holidayName}`;
-        contentEl.innerHTML = `<p class="text-xs text-slate-500">Giorno festivo nazionale/patrono. La lista turni riprende regolarmente dal primo giorno lavorativo successivo senza saltare nessuno.</p>`;
-      } else if (info.type === 'extra_holiday') {
-        titleEl.textContent = 'Giorno Extra Festivo / Chiusura';
-        contentEl.innerHTML = `
-          <p class="text-xs text-slate-600">Questo giorno è stato segnato manualmente come non lavorativo e la rotazione è slittata in avanti.</p>
-          <button onclick="toggleExtraHoliday('${iso}')" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl text-xs shadow-sm">
-            Ripristina come Giorno Lavorativo
-          </button>
-        `;
-      } else if (info.type === 'workday') {
-        const drv = info.assignedDriver;
-        titleEl.textContent = `Guida: ${drv.name}`;
-
-        let statusHtml = '';
-        if (info.isRecovery && info.recoveryForDriver) {
-          statusHtml += `
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-              <strong>Turno di Recupero:</strong> Oggi guida <strong>${drv.name}</strong> per restituire il passaggio a <strong>${info.recoveryForDriver.name}</strong>.
-            </div>
-          `;
-        }
-        if (info.isSkipped && info.skippedDriver) {
-          statusHtml += `
-            <div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-900">
-              <strong>Sostituzione Attiva:</strong> <strong>${info.skippedDriver.name}</strong> ha saltato questo turno. <strong>${drv.name}</strong> lo sta coprendo e recupererà al suo prossimo turno.
-            </div>
-          `;
+          var btnExtra = document.createElement('button');
+          btnExtra.type = 'button';
+          btnExtra.className = 'w-full py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 border border-rose-800/60 text-rose-200 text-xs font-bold transition';
+          btnExtra.textContent = 'Segna come Extra Festivo / Chiusura';
+          btnExtra.addEventListener('click', function () {
+            toggleExtraHoliday(iso);
+            closeDayModal();
+          });
+          bodyEl.appendChild(btnExtra);
         }
 
-        let actionButtons = '';
-        if (info.isSkipped) {
-          actionButtons += `
-            <button onclick="undoSkip('${iso}')" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 rounded-xl text-xs shadow-sm transition">
-              Annulla Salto (Ripristina ${info.skippedDriver.name})
-            </button>
-          `;
-        } else if (appState.drivers.length > 1) {
-          actionButtons += `
-            <button onclick="registerSkip('${iso}', '${drv.id}')" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-xs shadow-sm transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-              ${drv.name} non può guidare (Salta & Programma Recupero)
-            </button>
-          `;
-        }
-
-        actionButtons += `
-          <button onclick="toggleExtraHoliday('${iso}')" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-3 rounded-xl text-xs transition">
-            Segna come Extra Festivo / Chiusura Aziendale
-          </button>
-        `;
-
-        contentEl.innerHTML = `
-          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-extrabold text-lg" style="background:${drv.color}">
-              ${drv.name.substring(0, 2).toUpperCase()}
-            </div>
-            <div>
-              <p class="text-xs text-slate-500">Autista designato</p>
-              <p class="text-base font-extrabold text-slate-900">${drv.name}</p>
-            </div>
-          </div>
-          ${statusHtml}
-          <div class="space-y-2 pt-1">
-            ${actionButtons}
-          </div>
-        `;
+        document.getElementById('dayModal').classList.remove('hidden');
       }
 
-      document.getElementById('dayModal').classList.remove('hidden');
-    }
-
-    function closeDayModal() {
-      document.getElementById('dayModal').classList.add('hidden');
-    }
-
-    function registerSkip(iso, driverId) {
-      appState.skips[iso] = { originalDriverId: driverId, timestamp: Date.now() };
-      saveState();
-      closeDayModal();
-      renderAll();
-      showToast('Salto registrato! Sostituto e recupero aggiornati.');
-    }
-
-    function undoSkip(iso) {
-      delete appState.skips[iso];
-      saveState();
-      closeDayModal();
-      renderAll();
-      showToast('Salto annullato.');
-    }
-
-    function toggleExtraHoliday(iso) {
-      const idx = appState.extraHolidays.indexOf(iso);
-      if (idx === -1) {
-        appState.extraHolidays.push(iso);
-        delete appState.skips[iso]; // Rimuovi eventuale salto se diventa festivo
-        showToast('Giorno segnato come Extra Festivo.');
-      } else {
-        appState.extraHolidays.splice(idx, 1);
-        showToast('Giorno lavorativo ripristinato.');
+      function closeDayModal() {
+        document.getElementById('dayModal').classList.add('hidden');
       }
-      saveState();
-      closeDayModal();
-      renderAll();
-    }
 
-    // Gestione Partecipanti
-    function addDriver(e) {
-      e.preventDefault();
-      const input = document.getElementById('newDriverName');
-      const name = input.value.trim();
-      if (!name) return;
-
-      const color = AVATAR_COLORS[appState.drivers.length % AVATAR_COLORS.length];
-      appState.drivers.push({
-        id: 'd_' + Date.now(),
-        name,
-        color
-      });
-      input.value = '';
-      saveState();
-      renderAll();
-      showToast(`${name} aggiunto alla rotazione!`);
-    }
-
-    function moveDriver(index, direction) {
-      const newIndex = index + direction;
-      if (newIndex < 0 || newIndex >= appState.drivers.length) return;
-      const temp = appState.drivers[index];
-      appState.drivers[index] = appState.drivers[newIndex];
-      appState.drivers[newIndex] = temp;
-      saveState();
-      renderAll();
-    }
-
-    function removeDriver(id) {
-      if (appState.drivers.length <= 1) {
-        showToast('Deve esserci almeno un partecipante.');
-        return;
-      }
-      appState.drivers = appState.drivers.filter(d => d.id !== id);
-      saveState();
-      renderAll();
-      showToast('Partecipante rimosso.');
-    }
-
-    // Navigazione Calendario & Tab
-    function changeMonth(delta) {
-      currentViewDate.setMonth(currentViewDate.getMonth() + delta);
-      renderAll();
-    }
-
-    function goToToday() {
-      currentViewDate = new Date();
-      currentViewDate.setDate(1);
-      renderAll();
-    }
-
-    function switchTab(tabName) {
-      ['calendar', 'ledger', 'drivers'].forEach(t => {
-        const btn = document.getElementById('tab-' + t);
-        const view = document.getElementById('view-' + t);
-        if (t === tabName) {
-          btn.classList.add('bg-white', 'text-brand-800', 'shadow-sm');
-          btn.classList.remove('text-slate-600');
-          view.classList.remove('hidden');
+      function toggleExtraHoliday(iso) {
+        var idx = appState.extraHolidays.indexOf(iso);
+        if (idx === -1) {
+          appState.extraHolidays.push(iso);
+          delete appState.skips[iso];
+          showToast('Giorno segnato come Extra Festivo.');
         } else {
-          btn.classList.remove('bg-white', 'text-brand-800', 'shadow-sm');
-          btn.classList.add('text-slate-600');
-          view.classList.add('hidden');
+          appState.extraHolidays.splice(idx, 1);
+          showToast('Extra Festivo rimosso.');
         }
-      });
-    }
-
-    // =========================================================================
-    // 7. NOTIFICHE PROMEMORIA SERA PRIMA & WHATSAPP SHARE
-    // =========================================================================
-    function requestNotificationPermission() {
-      if (!('Notification' in window)) {
-        showToast('Notifiche non supportate su questo browser.');
-        return;
-      }
-      Notification.requestPermission().then(perm => {
-        if (perm === 'granted') {
-          showToast('Notifiche attivate con successo!');
-          document.getElementById('btnEnableNotif').textContent = 'Attive ✓';
-          document.getElementById('btnEnableNotif').classList.replace('bg-brand-600', 'bg-emerald-600');
-        } else {
-          showToast('Permesso notifiche negato.');
-        }
-      });
-    }
-
-    function sendReminderNotification(isManualTest = false) {
-      if (!window.currentNextShift) return;
-      const { info, formattedDate } = window.currentNextShift;
-      const drv = info.assignedDriver;
-      const recText = (info.isRecovery && info.recoveryForDriver) ? ` (Recupero per ${info.recoveryForDriver.name})` : '';
-      const title = `🚗 Turno Auto: ${drv.name}`;
-      const body = `Promemoria per ${formattedDate}: tocca a ${drv.name} guidare${recText}.`;
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body });
-        if (isManualTest) showToast('Notifica promemoria inviata!');
-      } else if (isManualTest) {
-        requestNotificationPermission();
-      }
-    }
-
-    function checkEveningReminder(scheduleMap) {
-      const now = new Date();
-      const todayISO = formatDateISO(now);
-      if (appState.lastNotifiedDate === todayISO) return;
-
-      const [targetH, targetM] = (appState.notifTime || '20:00').split(':').map(Number);
-      if (now.getHours() > targetH || (now.getHours() === targetH && now.getMinutes() >= targetM)) {
-        const tomorrow = new Date(now);
-        tomorrow.setDate(now.getDate() + 1);
-        const tomISO = formatDateISO(tomorrow);
-
-        // Invia promemoria automatico solo se domani è effettivamente un giorno lavorativo
-        if (scheduleMap[tomISO] && scheduleMap[tomISO].type === 'workday') {
-          appState.lastNotifiedDate = todayISO;
-          saveState();
-          sendReminderNotification(false);
-        }
-      }
-    }
-
-    function shareNextShiftWhatsApp() {
-      if (!window.currentNextShift) return;
-      const { info, formattedDate } = window.currentNextShift;
-      const drv = info.assignedDriver;
-      const recText = (info.isRecovery && info.recoveryForDriver) ? ` _(Recupero per ${info.recoveryForDriver.name})_` : '';
-      const msg = `🚗 *${appState.groupName}*\nPromemoria per *${formattedDate}*:\nTocca guidare a *${drv.name}*${recText}.`;
-      const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
-    }
-
-    // =========================================================================
-    // 8. IMPOSTAZIONI & ESPORTA/IMPORTA DATI
-    // =========================================================================
-    function openSettingsModal() {
-      document.getElementById('settingGroupName').value = appState.groupName;
-      document.getElementById('settingStartDate').value = appState.startDate;
-      document.getElementById('settingPatronSaint').value = appState.patronSaint || '';
-      document.getElementById('settingNotifTime').value = appState.notifTime || '20:00';
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const btn = document.getElementById('btnEnableNotif');
-        btn.textContent = 'Attive ✓';
-        btn.classList.replace('bg-brand-600', 'bg-emerald-600');
-      }
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
-    }
-
-    function saveSettings() {
-      appState.groupName = document.getElementById('settingGroupName').value.trim() || 'Turni Auto';
-      appState.startDate = document.getElementById('settingStartDate').value || getDefaultStartDate();
-      appState.patronSaint = document.getElementById('settingPatronSaint').value.trim();
-      appState.notifTime = document.getElementById('settingNotifTime').value || '20:00';
-      saveState();
-      closeSettingsModal();
-      renderAll();
-      showToast('Impostazioni salvate!');
-    }
-
-    function exportConfigCode() {
-      const code = JSON.stringify(appState);
-      const tempInput = document.createElement('textarea');
-      tempInput.value = code;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast('Dati gruppo copiati! Incollali su WhatsApp ai compagni.');
-    }
-
-    function toggleImportBox() {
-      document.getElementById('importBox').classList.toggle('hidden');
-    }
-
-    function importConfigCode() {
-      try {
-        const raw = document.getElementById('importJsonText').value.trim();
-        const parsed = JSON.parse(raw);
-        if (!parsed.drivers || !Array.isArray(parsed.drivers)) throw new Error('Formato non valido');
-        appState = { ...appState, ...parsed };
         saveState();
-        document.getElementById('importJsonText').value = '';
-        toggleImportBox();
-        closeSettingsModal();
-        renderAll();
-        showToast('Configurazione gruppo importata!');
-      } catch (e) {
-        showToast('Codice non valido. Controlla di aver copiato tutto il testo.');
+        refreshUI();
       }
-    }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
-    }
+      // =========================================================================
+      // 8. MODAL MODIFICA PARTECIPANTE
+      // =========================================================================
+      function openEditModal(memberId) {
+        var member = appState.members.find(function (m) { return m.id === memberId; });
+        if (!member) return;
 
-    // Inizializzazione
-    loadState();
-    renderAll();
-    setInterval(() => {
-      const maxEnd = new Date();
-      maxEnd.setMonth(maxEnd.getMonth() + 2);
-      const { scheduleMap } = computeSchedule(formatDateISO(maxEnd));
-      checkEveningReminder(scheduleMap);
-    }, 60000);
+        document.getElementById('editMemberId').value = member.id;
+        document.getElementById('editMemberName').value = member.name;
+        document.getElementById('editMemberColor').value = normalizeHex(member.color);
+        document.getElementById('editMemberNotifyMode').value = member.notifyMode || 'evening_before';
+        document.getElementById('editMemberNotifyTime').value = member.notifyTime || '20:00';
+        document.getElementById('editMemberNotifyTime').disabled = (member.notifyMode === 'disabled');
+
+        var swatchBox = document.getElementById('editColorSwatches');
+        swatchBox.innerHTML = '';
+        QUICK_COLORS.forEach(function (hex) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('data-edit-color', hex);
+          b.style.backgroundColor = hex;
+          b.className = 'h-7 rounded-lg border border-slate-700 active:scale-90 transition';
+          swatchBox.appendChild(b);
+        });
+
+        updateEditPreview();
+        document.getElementById('editMemberModal').classList.remove('hidden');
+      }
+
+      function updateEditPreview() {
+        var nameVal = document.getElementById('editMemberName').value.trim() || 'Nome';
+        var colorVal = normalizeHex(document.getElementById('editMemberColor').value);
+        var badge = document.getElementById('editPreviewBadge');
+        badge.textContent = nameVal;
+        badge.style.backgroundColor = colorVal;
+        badge.style.color = getTextContrastColor(colorVal);
+      }
+
+      function closeEditModal() {
+        document.getElementById('editMemberModal').classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 9. MOTORE NOTIFICHE INDIVIDUALI (OGNI 30 SECONDI)
+      // =========================================================================
+      function sendSystemOrInAppNotification(title, body, isManualTest) {
+        var bannerEl = document.getElementById('inAppReminderBanner');
+        var bannerTextEl = document.getElementById('inAppReminderText');
+        if (!isManualTest && bannerEl && bannerTextEl) {
+          bannerTextEl.textContent = title + ' — ' + body;
+          bannerEl.classList.remove('hidden');
+        }
+
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body: body });
+            if (isManualTest) showToast('Notifica di prova inviata!');
+            return;
+          }
+          if (isManualTest && 'Notification' in window && Notification.permission !== 'denied') {
+            Notification.requestPermission().then(function (perm) {
+              renderSettingsTab();
+              if (perm === 'granted') {
+                new Notification(title, { body: body });
+                showToast('Notifiche attivate!');
+              } else {
+                showToast(body);
+              }
+            }).catch(function () {
+              showToast(body);
+            });
+            return;
+          }
+        } catch (err) {
+          // Fallback al toast se bloccato
+        }
+
+        if (isManualTest) {
+          showToast(body);
+        }
+      }
+
+      function checkIndividualNotifications(scheduleByDay) {
+        if (!appState.notificationsEnabled) return;
+
+        var now = new Date();
+        var curH = now.getHours();
+        var curM = now.getMinutes();
+
+        var todayISO = toISODate(now);
+        var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        var tomorrowISO = toISODate(tomorrow);
+
+        // 1. Controlla turno di OGGI per chi ha scelto "same_morning"
+        var todayDay = scheduleByDay[todayISO];
+        if (todayDay && todayDay.type === 'workday' && todayDay.assignedMember) {
+          var drvToday = todayDay.assignedMember;
+          if (drvToday.notifyMode === 'same_morning') {
+            var tParts = (drvToday.notifyTime || '07:00').split(':');
+            var hT = Number(tParts[0]) || 7;
+            var mT = Number(tParts[1]) || 0;
+            var keyToday = todayISO + '_' + drvToday.id + '_same_morning';
+
+            if (!appState.sentNotifications[keyToday] && (curH > hT || (curH === hT && curM >= mT))) {
+              appState.sentNotifications[keyToday] = true;
+              saveState();
+              var recToday = (todayDay.isRecovery && todayDay.recoveryFor)
+                ? ' (Recupero per ' + todayDay.recoveryFor.name + ')'
+                : '';
+              sendSystemOrInAppNotification(
+                'Buongiorno ' + drvToday.name + '!',
+                'Oggi tocca a te guidare' + recToday + '.',
+                false
+              );
+            }
+          }
+        }
+
+        // 2. Controlla turno di DOMANI per chi ha scelto "evening_before"
+        var tomDay = scheduleByDay[tomorrowISO];
+        if (tomDay && tomDay.type === 'workday' && tomDay.assignedMember) {
+          var drvTom = tomDay.assignedMember;
+          if (drvTom.notifyMode === 'evening_before') {
+            var eParts = (drvTom.notifyTime || '20:00').split(':');
+            var hE = Number(eParts[0]) || 20;
+            var mE = Number(eParts[1]) || 0;
+            var keyTom = tomorrowISO + '_' + drvTom.id + '_evening_before';
+
+            if (!appState.sentNotifications[keyTom] && (curH > hE || (curH === hE && curM >= mE))) {
+              appState.sentNotifications[keyTom] = true;
+              saveState();
+              var recTom = (tomDay.isRecovery && tomDay.recoveryFor)
+                ? ' (Recupero per ' + tomDay.recoveryFor.name + ')'
+                : '';
+              sendSystemOrInAppNotification(
+                'Promemoria per ' + drvTom.name,
+                'Domani tocca a te guidare' + recTom + '.',
+                false
+              );
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 10. NAVIGAZIONE, TOAST, CONFERME & UTILITY
+      // =========================================================================
+      function switchActiveTab(tabName) {
+        var tabs = ['calendar', 'participants', 'recoveries', 'settings'];
+        tabs.forEach(function (t) {
+          var el = document.getElementById('view-' + t);
+          if (el) {
+            if (t === tabName) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+          }
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          if (btn.getAttribute('data-nav') === tabName) {
+            btn.classList.remove('text-slate-400', 'font-medium');
+            btn.classList.add('text-indigo-400', 'font-bold');
+          } else {
+            btn.classList.remove('text-indigo-400', 'font-bold');
+            btn.classList.add('text-slate-400', 'font-medium');
+          }
+        });
+      }
+
+      var toastTimer = null;
+      function showToast(text) {
+        var el = document.getElementById('toastMsg');
+        el.textContent = text;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2800);
+      }
+
+      var pendingConfirmFn = null;
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalBody').textContent = message;
+        pendingConfirmFn = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingConfirmFn = null;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 11. EVENT LISTENERS
+      // =========================================================================
+      function setupEventListeners() {
+        // Navigazione 4 schede
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchActiveTab(this.getAttribute('data-nav'));
+          });
+        });
+
+        // Controlli mese calendario
+        document.getElementById('btnPrevMonth').addEventListener('click', function () {
+          currentMonthDate = new Date(currentMonthDate.getFullYear(), currentMonthDate.getMonth() - 1, 1);
+          refreshUI();
+        });
+        document.getElementById('btnNextMonth').addEventListener('click', function () {
+          currentMonthDate = new Date(currentMonthDate.getFullYear(), currentMonthDate.getMonth() + 1, 1);
+          refreshUI();
+        });
+        document.getElementById('btnGoToday').addEventListener('click', function () {
+          var now = new Date();
+          currentMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+          refreshUI();
+        });
+
+        // Click sui giorni del calendario
+        document.getElementById('calendarGrid').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-iso]');
+          if (btn) openDayModal(btn.getAttribute('data-iso'));
+        });
+
+        // WhatsApp & Notifica prova header
+        document.getElementById('btnWhatsAppShare').addEventListener('click', function () {
+          if (!nextShiftInfo) {
+            showToast('Aggiungi prima i partecipanti.');
+            return;
+          }
+          var recPart = (nextShiftInfo.isRecovery && nextShiftInfo.recoveryFor)
+            ? ' (Recupero per ' + nextShiftInfo.recoveryFor.name + ')'
+            : '';
+          var msg = 'Turni Auto - Promemoria per ' + nextShiftInfo.longDate +
+            ': tocca guidare a ' + nextShiftInfo.driver.name + recPart + '.';
+          window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('btnHeaderNotify').addEventListener('click', function () {
+          triggerTestNotification();
+        });
+
+        document.getElementById('btnCloseInAppReminder').addEventListener('click', function () {
+          document.getElementById('inAppReminderBanner').classList.add('hidden');
+        });
+
+        // Form aggiunta partecipante
+        document.getElementById('newMemberColor').addEventListener('input', function () {
+          renderMembersTab();
+        });
+
+        document.getElementById('addColorSwatches').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-pick-color]');
+          if (btn) {
+            document.getElementById('newMemberColor').value = btn.getAttribute('data-pick-color');
+            renderMembersTab();
+          }
+        });
+
+        document.getElementById('newMemberNotifyMode').addEventListener('change', function () {
+          var timeInput = document.getElementById('newMemberNotifyTime');
+          timeInput.disabled = (this.value === 'disabled');
+          if (this.value === 'same_morning' && timeInput.value === '20:00') {
+            timeInput.value = '07:00';
+          } else if (this.value === 'evening_before' && timeInput.value === '07:00') {
+            timeInput.value = '20:00';
+          }
+        });
+
+        document.getElementById('formAddMember').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameInput = document.getElementById('newMemberName');
+          var colorInput = document.getElementById('newMemberColor');
+          var modeInput = document.getElementById('newMemberNotifyMode');
+          var timeInput = document.getElementById('newMemberNotifyTime');
+          var name = nameInput.value.trim();
+          if (!name) return;
+
+          appState.members.push({
+            id: 'u_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            name: name,
+            color: normalizeHex(colorInput.value),
+            notifyMode: modeInput.value,
+            notifyTime: timeInput.value || '20:00'
+          });
+
+          nameInput.value = '';
+          colorInput.value = pickUnusedColor(appState.members);
+          saveState();
+          refreshUI();
+          showToast(name + ' aggiunto!');
+        });
+
+        // Azioni lista partecipanti
+        document.getElementById('membersListContainer').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-member-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-member-action');
+
+          if (action === 'up' || action === 'down') {
+            var idx = Number(btn.getAttribute('data-index'));
+            var target = action === 'up' ? idx - 1 : idx + 1;
+            if (target >= 0 && target < appState.members.length) {
+              var tmp = appState.members[idx];
+              appState.members[idx] = appState.members[target];
+              appState.members[target] = tmp;
+              saveState();
+              refreshUI();
+            }
+          } else if (action === 'edit') {
+            openEditModal(btn.getAttribute('data-id'));
+          } else if (action === 'delete') {
+            var delId = btn.getAttribute('data-id');
+            if (appState.members.length <= 1) {
+              showToast('Deve restare almeno 1 partecipante.');
+              return;
+            }
+            var targetMember = appState.members.find(function (item) { return item.id === delId; });
+            openConfirm(
+              'Elimina Partecipante',
+              'Vuoi rimuovere ' + (targetMember ? targetMember.name : 'questo utente') + ' dalla lista?',
+              function () {
+                appState.members = appState.members.filter(function (item) { return item.id !== delId; });
+                saveState();
+                refreshUI();
+                showToast('Partecipante rimosso.');
+              }
+            );
+          }
+        });
+
+        // Salda debito nella scheda Recuperi
+        document.getElementById('activeDebtsContainer').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-waive-id]');
+          if (!btn) return;
+          var dId = btn.getAttribute('data-waive-id');
+          if (appState.waivedDebts.indexOf(dId) === -1) {
+            appState.waivedDebts.push(dId);
+            saveState();
+            refreshUI();
+            showToast('Debito saldato.');
+          }
+        });
+
+        // Modal Modifica Partecipante
+        document.getElementById('editMemberName').addEventListener('input', updateEditPreview);
+        document.getElementById('editMemberColor').addEventListener('input', updateEditPreview);
+        document.getElementById('editMemberNotifyMode').addEventListener('change', function () {
+          var t = document.getElementById('editMemberNotifyTime');
+          t.disabled = (this.value === 'disabled');
+          if (this.value === 'same_morning' && !t.value) t.value = '07:00';
+          if (this.value === 'evening_before' && !t.value) t.value = '20:00';
+        });
+
+        document.getElementById('editColorSwatches').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-edit-color]');
+          if (btn) {
+            document.getElementById('editMemberColor').value = btn.getAttribute('data-edit-color');
+            updateEditPreview();
+          }
+        });
+
+        document.getElementById('btnCloseEditModal').addEventListener('click', closeEditModal);
+        document.getElementById('btnCancelEditModal').addEventListener('click', closeEditModal);
+        document.getElementById('editMemberModal').addEventListener('click', function (e) {
+          if (e.target === this) closeEditModal();
+        });
+
+        document.getElementById('formEditMember').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var id = document.getElementById('editMemberId').value;
+          var newName = document.getElementById('editMemberName').value.trim();
+          var newColor = normalizeHex(document.getElementById('editMemberColor').value);
+          var newMode = document.getElementById('editMemberNotifyMode').value;
+          var newTime = document.getElementById('editMemberNotifyTime').value || '20:00';
+          var m = appState.members.find(function (item) { return item.id === id; });
+          if (m && newName) {
+            m.name = newName;
+            m.color = newColor;
+            m.notifyMode = newMode;
+            m.notifyTime = newTime;
+            saveState();
+            closeEditModal();
+            refreshUI();
+            showToast('Partecipante aggiornato!');
+          }
+        });
+
+        // Chiusura Modal Dettaglio Giorno & Conferma
+        document.getElementById('btnCloseDayModal').addEventListener('click', closeDayModal);
+        document.getElementById('dayModal').addEventListener('click', function (e) {
+          if (e.target === this) closeDayModal();
+        });
+
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+        document.getElementById('btnConfirmAccept').addEventListener('click', function () {
+          if (typeof pendingConfirmFn === 'function') pendingConfirmFn();
+          closeConfirm();
+        });
+
+        // Impostazioni
+        document.getElementById('settingNotificationsEnabled').addEventListener('change', function () {
+          appState.notificationsEnabled = this.checked;
+          saveState();
+          if (this.checked) {
+            try {
+              if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(function () {
+                  renderSettingsTab();
+                }).catch(function () {});
+              }
+            } catch (err) {}
+            showToast('Notifiche personalizzate attivate.');
+          } else {
+            showToast('Notifiche disattivate.');
+          }
+          renderSettingsTab();
+        });
+
+        document.getElementById('btnTestNotification').addEventListener('click', function () {
+          triggerTestNotification();
+        });
+
+        document.getElementById('settingStartDate').addEventListener('change', function () {
+          if (this.value) {
+            appState.startDate = this.value;
+            saveState();
+            refreshUI();
+            showToast('Data inizio aggiornata.');
+          }
+        });
+
+        document.getElementById('settingPatronDay').addEventListener('change', function () {
+          appState.patronDay = this.value;
+          saveState();
+          refreshUI();
+        });
+
+        document.getElementById('settingPatronMonth').addEventListener('change', function () {
+          appState.patronMonth = this.value;
+          saveState();
+          refreshUI();
+        });
+
+        // Backup JSON & Reset
+        document.getElementById('btnExportBackup').addEventListener('click', function () {
+          var payload = JSON.stringify(appState, null, 2);
+          var blob = new Blob([payload], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = 'turni-auto-backup-' + toISODate(new Date()) + '.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON esportato!');
+        });
+
+        document.getElementById('inputImportBackup').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var data = JSON.parse(String(ev.target.result));
+              if (!Array.isArray(data.members)) throw new Error('Invalid');
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+              loadState();
+              refreshUI();
+              showToast('Backup importato con successo!');
+            } catch (err) {
+              showToast('File JSON non valido.');
+            }
+          };
+          reader.readAsText(file);
+          this.value = '';
+        });
+
+        document.getElementById('btnResetDefaults').addEventListener('click', function () {
+          openConfirm(
+            'Reset Dati Iniziali',
+            'Vuoi cancellare tutti i dati salvati e tornare ai 4 partecipanti di esempio?',
+            function () {
+              try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+              appState = getDefaultState();
+              saveState();
+              document.getElementById('newMemberColor').value = pickUnusedColor(appState.members);
+              refreshUI();
+              showToast('Dati ripristinati.');
+            }
+          );
+        });
+      }
+
+      function triggerTestNotification() {
+        if (!nextShiftInfo) {
+          showToast('Nessun turno disponibile.');
+          return;
+        }
+        var drv = nextShiftInfo.driver;
+        var recText = (nextShiftInfo.isRecovery && nextShiftInfo.recoveryFor)
+          ? ' (Recupero per ' + nextShiftInfo.recoveryFor.name + ')'
+          : '';
+        sendSystemOrInAppNotification(
+          'Turni Auto: guida ' + drv.name,
+          'Prossimo turno (' + nextShiftInfo.longDate + '): ' + drv.name + recText + ' — ' + formatNotifySummary(drv.notifyMode, drv.notifyTime),
+          true
+        );
+      }
+
+      // Popola select giorni Santo Patrono (1-31)
+      var patronDaySel = document.getElementById('settingPatronDay');
+      for (var d = 1; d <= 31; d++) {
+        var opt = document.createElement('option');
+        opt.value = String(d);
+        opt.textContent = String(d);
+        patronDaySel.appendChild(opt);
+      }
+
+      // Avvio applicazione
+      loadState();
+      document.getElementById('newMemberColor').value = pickUnusedColor(appState.members);
+      setupEventListeners();
+      refreshUI();
+
+      // Controllo automatico notifiche individuali ogni 30 secondi
+      setInterval(function () {
+        checkIndividualNotifications(lastComputed.scheduleByDay);
+      }, 30000);
+    });
   </script>
 </body>
 </html>
